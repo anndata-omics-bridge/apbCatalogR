@@ -13,9 +13,7 @@ test_that("Catalog answers every bundle case as apb-catalog does", {
         catalog <- Catalog$new(case$software, case$software_version, case$set)
         for (request in case$requests) {
             slot <- slot_of(catalog, request)
-            outcome <- outcome_of(function() {
-                do.call(slot$get, slot_arguments(request))
-            })
+            outcome <- outcome_of(function() name_of(slot, request))
             if (is.null(outcome$error)) {
                 outcome <- list(name = outcome$value)
             }

@@ -248,7 +248,7 @@ Lookups <- R6Class(
             )
         },
 
-        answer = function(request) {
+        answer = function(request, absent_pending = FALSE) {
             check_predicate(
                 self$set$vocabulary,
                 request$kind,
@@ -256,13 +256,22 @@ Lookups <- R6Class(
             )
             view <- self$views[[request$level]] %||%
                 AbsentLevel$new(request$level)
-            view$resolve(request)
+            view$resolve(request, absent_pending)
         },
 
         # The answer to one key; requirements were checked when the catalog
         # opened.
-        lookup = function(level, location, key, qualifiers) {
-            self$answer(self$request(level, location, key, qualifiers))
+        lookup = function(
+            level,
+            location,
+            key,
+            qualifiers,
+            absent_pending = FALSE
+        ) {
+            self$answer(
+                self$request(level, location, key, qualifiers),
+                absent_pending
+            )
         },
 
         # Every required or recommended field a bound level lacks, each as its
@@ -292,9 +301,23 @@ Lookups <- R6Class(
             unname(Filter(Negate(is.null), found))
         },
 
-        # The one field asked for, NULL when the level has none.
-        find = function(level, location, key, qualifiers) {
-            self$lookup(level, location, key, qualifiers)$found()
+        # The one field asked for, NULL when the level has none; with
+        # `absent_pending`, also when only a field whose producer has not run
+        # would answer.
+        find = function(
+            level,
+            location,
+            key,
+            qualifiers,
+            absent_pending = FALSE
+        ) {
+            self$lookup(
+                level,
+                location,
+                key,
+                qualifiers,
+                absent_pending
+            )$found()
         },
 
         # Every field one key names on a level.
@@ -315,8 +338,14 @@ Lookups <- R6Class(
         # How this set alone answers keys, as a name with its prefix asks it.
         alone = function() {
             list(
-                find = function(level, location, key, qualifiers) {
-                    self$find(level, location, key, qualifiers)
+                find = function(
+                    level,
+                    location,
+                    key,
+                    qualifiers,
+                    absent_pending = FALSE
+                ) {
+                    self$find(level, location, key, qualifiers, absent_pending)
                 },
                 find_all = function(level, location, key) {
                     self$find_all(level, location, key)
@@ -476,8 +505,20 @@ Catalog <- R6Class(
             private$lookups <- Lookups$new(set_name, set, views)
             enforce_sets(list(private$lookups), enforce)
             lookup <- list(
-                find = function(level, location, key, qualifiers) {
-                    private$lookups$find(level, location, key, qualifiers)
+                find = function(
+                    level,
+                    location,
+                    key,
+                    qualifiers,
+                    absent_pending = FALSE
+                ) {
+                    private$lookups$find(
+                        level,
+                        location,
+                        key,
+                        qualifiers,
+                        absent_pending
+                    )
                 },
                 find_all = function(level, location, key) {
                     private$lookups$find_all(level, location, key)
@@ -635,8 +676,20 @@ DataCatalog <- R6Class(
             lookup <- composed_lookup(
                 private$sets,
                 private$known,
-                function(level, location, key, qualifiers) {
-                    private$find(level, location, key, qualifiers)
+                function(
+                    level,
+                    location,
+                    key,
+                    qualifiers,
+                    absent_pending = FALSE
+                ) {
+                    private$find(
+                        level,
+                        location,
+                        key,
+                        qualifiers,
+                        absent_pending
+                    )
                 }
             )
             self$levels <- setNames(
@@ -696,11 +749,23 @@ DataCatalog <- R6Class(
 
         # The field one key names, asked of every set that defines the key; the
         # first found.
-        find = function(level, location, key, qualifiers) {
+        find = function(
+            level,
+            location,
+            key,
+            qualifiers,
+            absent_pending = FALSE
+        ) {
             found <- lapply(
                 defining_sets(private$sets, private$known, key, qualifiers),
                 function(lookups) {
-                    lookups$find(level, location, key, qualifiers)
+                    lookups$find(
+                        level,
+                        location,
+                        key,
+                        qualifiers,
+                        absent_pending
+                    )
                 }
             )
             Find(Negate(is.null), found)

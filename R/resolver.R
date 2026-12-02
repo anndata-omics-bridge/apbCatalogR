@@ -210,7 +210,8 @@ undecided_reasons <- function(undecided) {
 
 # A level with a reviewed rule; `entries` are those whose fields the level
 # holds. `pending` entries belong to producers that have not run; a request they
-# would answer is unknown until the producer runs.
+# would answer is unknown until the producer runs, or, with `absent_pending`, as
+# `get` asks, missing.
 ReviewedLevel <- R6Class(
     "ReviewedLevel",
     public = list(
@@ -226,7 +227,7 @@ ReviewedLevel <- R6Class(
             self$pending <- pending
         },
 
-        resolve = function(request) {
+        resolve = function(request, absent_pending = FALSE) {
             variant <- self$rule$variant
             missing <- sprintf(
                 "no reviewed %s %s entry on %s matches",
@@ -234,7 +235,8 @@ ReviewedLevel <- R6Class(
                 variant$software_version_pattern,
                 self$level
             )
-            resolve_entries(self$entries, self$pending, request, missing)
+            pending <- if (absent_pending) list() else self$pending
+            resolve_entries(self$entries, pending, request, missing)
         }
     ),
     active = list(
@@ -269,10 +271,10 @@ ProducedLevel <- R6Class(
             self$pending <- pending
         },
 
-        resolve = function(request) {
+        resolve = function(request, absent_pending = FALSE) {
             resolve_entries(
                 self$entries,
-                self$pending,
+                if (absent_pending) list() else self$pending,
                 request,
                 sprintf("no entry on %s matches", self$level)
             )
@@ -297,7 +299,7 @@ UnreviewedLevel <- R6Class(
             self$reason <- reason
         },
 
-        resolve = function(request) {
+        resolve = function(request, absent_pending = FALSE) {
             Resolution$new(request, "unknown", reasons = self$reason)
         }
     )
@@ -313,7 +315,7 @@ AbsentLevel <- R6Class(
             self$level <- level
         },
 
-        resolve = function(request) {
+        resolve = function(request, absent_pending = FALSE) {
             Resolution$new(
                 request,
                 "missing",

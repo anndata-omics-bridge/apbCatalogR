@@ -71,7 +71,9 @@ else the level's own field of that name.
   }
   \subsection{Returns}{
     A matrix for layers, a vector for var and obs, a name without
-data; \code{NULL} when it is neither.
+data; \code{NULL} when it is neither. A field whose app has not run on
+the result is absent, as AnnData's \code{get} finds no column; \code{[[}
+says what to run.
   }
 }
 

@@ -98,6 +98,21 @@ frame_records <- function(frame) {
     })
 }
 
+# The name of the field one request reads, as apb-catalog records it: NULL
+# where `name` finds neither a key nor an own field; an UnresolvedField, such as
+# a producer that has not run, still signals.
+name_of <- function(slot, request) {
+    tryCatch(
+        do.call(slot$name, slot_arguments(request)),
+        error = function(condition) {
+            if (inherits(condition, "UnresolvedField")) {
+                stop(condition)
+            }
+            NULL
+        }
+    )
+}
+
 # What one lookup gives: the answer, or the UnresolvedField it signals.
 outcome_of <- function(lookup) {
     tryCatch(

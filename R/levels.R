@@ -171,9 +171,15 @@ Slot <- R6Class(
         #' @param key A key, or the level's own name.
         #' @param ... Further qualifiers by name, such as `unit = "minute"`.
         #' @return A matrix for layers, a vector for var and obs, a name without
-        #'   data; `NULL` when it is neither.
+        #'   data; `NULL` when it is neither. A field whose app has not run on
+        #'   the result is absent, as AnnData's `get` finds no column; `[[`
+        #'   says what to run.
         get = function(key, ...) {
-            reference <- private$reference(key, qualifier_arguments(...))
+            reference <- private$reference(
+                key,
+                qualifier_arguments(...),
+                absent_pending = TRUE
+            )
             if (is.null(reference)) NULL else private$read(reference)
         },
 
@@ -205,14 +211,15 @@ Slot <- R6Class(
             private$read(private$found(key, list()))
         },
 
-        reference = function(name, qualifiers) {
+        reference = function(name, qualifiers, absent_pending = FALSE) {
             route <- slot_route(private$lookup, name, qualifiers)
             if (route_asks(route, qualifiers)) {
                 found <- route$lookup$find(
                     private$level,
                     private$location,
                     route$key,
-                    qualifiers
+                    qualifiers,
+                    absent_pending
                 )
                 if (!is.null(found) || !route$own) {
                     return(found)

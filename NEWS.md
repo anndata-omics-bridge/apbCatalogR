@@ -1,5 +1,6 @@
 # apbCatalogR 0.99.5
 
+* A slot's `get()` returns `NULL` where only the field of an app that has not run on the result, such as apb-fasta, would answer, as AnnData's `get` finds no column; `[[` and `name()` still signal `UnresolvedField` naming what to run. As apb-catalog's Python `get`.
 * The catalog column `psi_ms` is `cv_accession`, as in apb-catalog 0.1.4: it holds controlled-vocabulary accessions, of which PSI-MS terms are one kind. The shipped bundle and test bundle are apb-catalog 0.1.5's, whose fasta_proteins_alpha set covers the peptidoform_ion level too.
 * The vignette's actor figure calls the role on the right "Application developer", as the APB article does, not "Bioconductor developer".
 
