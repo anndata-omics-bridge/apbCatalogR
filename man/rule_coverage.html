@@ -298,7 +298,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 The set’s name.
 </td>
 </tr></tbody></table></section><section id="value" class="level3"><h3 class="anchored" data-anchor-id="value">Value</h3>
-<p>A data frame with columns <code>software</code> (the quantification software of the rule), <code>version</code> (the label), <code>software_version_pattern</code>, <code>level</code>, <code>slot</code>, <code>table</code> (the <code>varm</code> table, else <code>NA</code>), <code>name</code> (the field’s name, <code>NA</code> when unsupported), <code>key</code>, <code>kind</code>, one <code style="white-space: pre;">qualifier.&lt;name&gt;</code> column per other qualifier of the set, as in <code><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/catalog_table.html">catalog_table()</a></code>, <code>producer</code> (the app, <code>NA</code> for the quantification software’s fields), <code>requirement</code>, <code>needs</code> (what to run before the field exists) and <code>verdict</code> (<code>NA</code> for a set without requirements).</p>
+<p>A data frame with columns <code>software</code> (the quantification software of the rule), <code>version</code> (the label), <code>software_version_pattern</code>, <code>level</code>, <code>slot</code>, <code>table</code> (the <code>varm</code> table, else <code>NA</code>), <code>name</code> (the field’s name, <code>NA</code> when unsupported), <code>key</code>, <code>producer</code> (the app, <code>NA</code> for the quantification software’s fields), <code>requirement</code>, <code>needs</code> (what to run before the field exists) and <code>verdict</code> (<code>NA</code> for a set without requirements).</p>
 </section><section id="examples" class="level3"><h3 class="anchored" data-anchor-id="examples">Examples</h3>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st"><a href="https://anndata-omics-bridge.github.io/apbCatalogR/">"apbCatalogR"</a></span><span class="op">)</span></span>
@@ -312,20 +312,20 @@ The set’s name.
 4 AlphaDIA    1.12       ^1\\.12(?:\\.|-|$) peptidoform_ion layers  &lt;NA&gt;
 5 AlphaDIA     2.x                    ^2\\. peptidoform_ion layers  &lt;NA&gt;
 6 AlphaDIA     2.x                    ^2\\. peptidoform_ion layers  &lt;NA&gt;
-                 name                     key      kind qualifier.normalization
-1                &lt;NA&gt;               intensity intensity                    none
-2           Intensity intensity_norm_settings intensity             run_setting
-3                &lt;NA&gt;               intensity intensity                    none
-4           intensity intensity_norm_settings intensity             run_setting
-5                &lt;NA&gt;               intensity intensity                    none
-6 precursor_intensity intensity_norm_settings intensity             run_setting
-  qualifier.aggregation qualifier.ms_level producer requirement needs verdict
-1                  &lt;NA&gt;               &lt;NA&gt;       NA recommended  &lt;NA&gt;    warn
-2                  none                ms2       NA        &lt;NA&gt;  &lt;NA&gt;    warn
-3                  &lt;NA&gt;               &lt;NA&gt;       NA recommended  &lt;NA&gt;    warn
-4                  none                ms2       NA        &lt;NA&gt;  &lt;NA&gt;    warn
-5                  &lt;NA&gt;               &lt;NA&gt;       NA recommended  &lt;NA&gt;    warn
-6                  none                ms2       NA        &lt;NA&gt;  &lt;NA&gt;    warn</code></pre>
+                 name                     key producer requirement needs
+1                &lt;NA&gt;               intensity       NA recommended  &lt;NA&gt;
+2           Intensity intensity_norm_settings       NA        &lt;NA&gt;  &lt;NA&gt;
+3                &lt;NA&gt;               intensity       NA recommended  &lt;NA&gt;
+4           intensity intensity_norm_settings       NA        &lt;NA&gt;  &lt;NA&gt;
+5                &lt;NA&gt;               intensity       NA recommended  &lt;NA&gt;
+6 precursor_intensity intensity_norm_settings       NA        &lt;NA&gt;  &lt;NA&gt;
+  verdict
+1    warn
+2    warn
+3    warn
+4    warn
+5    warn
+6    warn</code></pre>
 </div>
 </div>
 

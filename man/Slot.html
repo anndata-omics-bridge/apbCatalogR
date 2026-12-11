@@ -275,7 +275,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="unnumbered anchored" data-anchor-id="one-slot-of-a-level-read-by-key-first">One slot of a level, read by key first</h2>
 <section id="description" class="level3">
 <h3 class="anchored" data-anchor-id="description">Description</h3>
-<p><code>[[</code> reads a key, else the level’s own name; <code style="white-space: pre;">$keys()</code> lists the catalog’s keys only. <code style="white-space: pre;">$get()</code> returns <code>NULL</code> where <code>[[</code> signals an error, <code style="white-space: pre;">$name()</code> the field’s name; both take the qualifiers a key leaves open. A set’s prefix, <code>“c:q_value”</code>, asks that set alone and never the level’s own name; <code>“v:q_value”</code> asks the level’s own name alone. The design follows the Python package <a href="https://cf-xarray.readthedocs.io">cf_xarray</a>, whose accessor finds a variable by its CF-convention standard name before its own name.</p>
+<p><code>[[</code> reads a key, else the level’s own name; <code style="white-space: pre;">$keys()</code> lists the catalog’s keys only. <code style="white-space: pre;">$get()</code> returns <code>NULL</code> where <code>[[</code> signals an error, <code style="white-space: pre;">$name()</code> the field’s name. A set’s prefix, <code>“c:q_value”</code>, asks that set alone and never the level’s own name; <code>“v:q_value”</code> asks the level’s own name alone. The design follows the Python package <a href="https://cf-xarray.readthedocs.io">cf_xarray</a>, whose accessor finds a variable by its CF-convention standard name before its own name.</p>
 </section>
 <section id="value" class="level3">
 <h3 class="anchored" data-anchor-id="value">Value</h3>
@@ -357,12 +357,12 @@ The level’s own names in this slot.
 <h4 class="anchored">
 <code>Slot$get()</code>
 </h4>
-<p>The field a key names, narrowed by further qualifiers, else the level’s own field of that name.</p>
+<p>The field a key names, else the level’s own field of that name.</p>
 <h5 class="anchored">
 Usage
 </h5>
 <div class="r">
-<pre>Slot\$get(key, ...)</pre>
+<pre>Slot\$get(key)</pre>
 </div>
 <h5 class="anchored">
 Arguments
@@ -374,12 +374,6 @@ Arguments
 </dt>
 <dd>
 A key, or the level’s own name.
-</dd>
-<dt>
-<code>…</code>
-</dt>
-<dd>
-Further qualifiers by name, such as <code>unit = “minute”</code>.
 </dd>
 </dl>
 </div>
@@ -397,7 +391,7 @@ Returns
 Usage
 </h5>
 <div class="r">
-<pre>Slot\$name(key, ...)</pre>
+<pre>Slot\$name(key)</pre>
 </div>
 <h5 class="anchored">
 Arguments
@@ -409,12 +403,6 @@ Arguments
 </dt>
 <dd>
 A key, or the level’s own name.
-</dd>
-<dt>
-<code>…</code>
-</dt>
-<dd>
-Further qualifiers by name, such as <code>unit = “minute”</code>.
 </dd>
 </dl>
 </div>
