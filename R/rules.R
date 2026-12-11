@@ -22,11 +22,8 @@ software_versions <- function() {
 
 # An entry id's version for every version of its source, later ones included,
 # and its level for every level, which only an app's or an annotation
-# convention's entries name; and an id's key or column where its attribute has
-# none.
+# convention's entries name.
 ANY_VERSION <- "*"
-NO_NAME <- "-"
-ATTRIBUTES <- c("obs", "var", "layers", "varm")
 ID_FIELDS <- c("source", "version", "level", "attribute", "key", "column")
 
 # An entry id's fields, built as CPE names are:
@@ -35,17 +32,8 @@ ID_FIELDS <- c("source", "version", "level", "attribute", "key", "column")
 # var have none. `name` is the layer or column; a trailing `*` matches obs
 # columns by prefix.
 entry_id_fields <- function(text) {
-    fields <- strsplit(text, "/", fixed = TRUE)[[1L]]
-    if (length(fields) != 6L || endsWith(text, "/")) {
-        stop(
-            sprintf("entry id '%s' has %d fields, not 6", text, length(fields)),
-            call. = FALSE
-        )
-    }
-    names(fields) <- ID_FIELDS
+    fields <- setNames(strsplit(text, "/", fixed = TRUE)[[1L]], ID_FIELDS)
     attribute <- fields[["attribute"]]
-    check_id_fields(text, fields)
-    check_id_names(text, attribute, fields[["key"]], fields[["column"]])
     list(
         source = fields[["source"]],
         version = fields[["version"]],
@@ -60,68 +48,13 @@ entry_id_fields <- function(text) {
     )
 }
 
-# An id names one of ATTRIBUTES and leaves none of its source, version and level
-# open.
-check_id_fields <- function(text, fields) {
-    attribute <- fields[["attribute"]]
-    if (!(attribute %in% ATTRIBUTES)) {
-        stop(
-            sprintf(
-                "entry id '%s': '%s' is none of %s",
-                text,
-                attribute,
-                paste(ATTRIBUTES, collapse = ", ")
-            ),
-            call. = FALSE
-        )
-    }
-    if (
-        any(fields[c("source", "version", "level")] == NO_NAME) ||
-            fields[["source"]] == ANY_VERSION ||
-            any(fields == "")
-    ) {
-        stop(
-            sprintf(
-                "entry id '%s' leaves its source, version or level open",
-                text
-            ),
-            call. = FALSE
-        )
-    }
-}
-
-# An id writes a key and a column exactly where its attribute has them: layers a
-# key, varm both, obs and var a column.
-check_id_names <- function(text, attribute, key, column) {
-    has_key <- attribute %in% c("layers", "varm")
-    has_column <- attribute != "layers"
-    if ((key != NO_NAME) != has_key || (column != NO_NAME) != has_column) {
-        stop(
-            sprintf(
-                "entry id '%s': %s has %s key and %s column",
-                text,
-                attribute,
-                if (has_key) "a" else "no",
-                if (has_column) "a" else "no"
-            ),
-            call. = FALSE
-        )
-    }
-    if (ANY_VERSION %in% c(key, column)) {
-        stop(
-            sprintf("entry id '%s' names no layer or column", text),
-            call. = FALSE
-        )
-    }
-}
-
 # Every level an entry names for a software version: versions in versions.csv's
 # order, each version's levels in the order the entries first name them; `*`
 # names every version of its source.
 rule_levels <- function() {
     bundle <- current_bundle()
     bundle$memo("rule_levels", function() {
-        rows <- table_rows(bundle, "catalog")
+        rows <- table_rows(bundle, "fields")
         entry_ids <- unique(paste(
             rows$source,
             rows$location,
@@ -161,33 +94,15 @@ rules_matching <- function(software, version) {
     )
 }
 
-# The rule's version pattern for one software's labelled version.
-version_pattern <- function(software, version) {
-    found <- Find(
-        function(found) {
-            identical(found$software_name, software) &&
-                identical(found$version, version)
-        },
-        software_versions()
-    )
-    if (!is.null(found)) {
-        return(found$software_version_pattern)
-    }
-    stop(
-        sprintf("versions.csv has no %s version '%s'", software, version),
-        call. = FALSE
-    )
-}
-
 # The rule version patterns an entry id's version names: one for a label, and
 # for `*` every pattern of the software, none for an app or an annotation
 # convention.
 version_patterns <- function(software, version) {
-    if (version != ANY_VERSION) {
-        return(version_pattern(software, version))
-    }
     found <- Filter(
-        function(found) identical(found$software_name, software),
+        function(found) {
+            identical(found$software_name, software) &&
+                (version == ANY_VERSION || identical(found$version, version))
+        },
         software_versions()
     )
     vapply(found, function(found) found$software_version_pattern, character(1))

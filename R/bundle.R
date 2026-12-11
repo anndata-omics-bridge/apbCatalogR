@@ -2,7 +2,7 @@
 # package ships one; update_catalog() installs others into the user cache. The
 # newest readable bundle is used.
 
-BUNDLE_FORMAT <- 5L
+BUNDLE_FORMAT <- 6L
 BUNDLE_NAME <- "apb-catalog-bundle"
 
 state <- new.env(parent = emptyenv())

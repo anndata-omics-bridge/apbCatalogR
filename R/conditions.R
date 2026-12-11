@@ -1,30 +1,8 @@
 # The conditions apb-catalog raises as exceptions in Python.
 
-# The key asked for, its kind and the qualifiers the request accepts, for
-# messages.
+# The key asked for, for messages.
 wanted_text <- function(request) {
-    accepted <- paste(
-        c(
-            if (!is.null(request$kind)) paste0("kind=", request$kind),
-            vapply(
-                names(request$qualifiers),
-                function(name) {
-                    paste0(
-                        name,
-                        "=",
-                        paste(request$qualifiers[[name]], collapse = "|")
-                    )
-                },
-                character(1)
-            )
-        ),
-        collapse = ", "
-    )
-    if (is.null(request$key)) {
-        accepted
-    } else {
-        sprintf("%s (%s)", request$key, accepted)
-    }
+    if (is.null(request$key)) "every key" else request$key
 }
 
 unresolved_field <- function(resolution) {

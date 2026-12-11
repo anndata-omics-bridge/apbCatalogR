@@ -1,8 +1,6 @@
 # Reviewed meanings of retained APB fields, per vendor and software version;
 # apb_catalog.source and .vocabulary.
 
-UNKNOWN <- "unknown"
-
 # The locations a request reads: var and varm both hold one value per feature.
 READS <- list(
     obs = "obs",
@@ -10,69 +8,6 @@ READS <- list(
     var = c("var", "varm"),
     varm = "varm"
 )
-
-# A request accepts one of the set's kinds, or none, and any subset of the
-# qualifiers, each with admitted values; every qualifier with values admits
-# "unknown".
-check_predicate <- function(vocabulary, kind, qualifiers) {
-    if (!is.null(kind)) {
-        check_kind(vocabulary, kind)
-    }
-    Map(
-        function(name, accepted) {
-            if (length(accepted) == 0L) {
-                stop(
-                    sprintf("qualifier '%s' accepts no value", name),
-                    call. = FALSE
-                )
-            }
-            lapply(accepted, function(value) {
-                check_value(vocabulary, name, value)
-            })
-        },
-        names(qualifiers),
-        qualifiers
-    )
-    invisible(NULL)
-}
-
-check_kind <- function(vocabulary, kind) {
-    if (!(kind %in% names(vocabulary$kinds))) {
-        stop(
-            sprintf(
-                "the set does not admit the kind '%s'; kinds: %s",
-                kind,
-                paste(sort_c(names(vocabulary$kinds)), collapse = ", ")
-            ),
-            call. = FALSE
-        )
-    }
-}
-
-check_value <- function(vocabulary, name, value) {
-    qualifier <- vocabulary$qualifiers[[name]]
-    if (is.null(qualifier)) {
-        stop(
-            sprintf(
-                "unknown qualifier '%s'; declared: %s",
-                name,
-                paste(sort_c(names(vocabulary$qualifiers)), collapse = ", ")
-            ),
-            call. = FALSE
-        )
-    }
-    if (!(value %in% names(qualifier$values))) {
-        stop(
-            sprintf(
-                "qualifier '%s' does not admit '%s'; admitted: %s",
-                name,
-                value,
-                paste(sort_c(names(qualifier$values)), collapse = ", ")
-            ),
-            call. = FALSE
-        )
-    }
-}
 
 new_reference <- function(found) {
     list(
@@ -109,107 +44,30 @@ cell_list <- function(text, separator = ";") {
     }
 }
 
-# A catalog.csv row's entry id: its source, location and name joined by `/`.
+# A fields.csv row's entry id: its source, location and name joined by `/`.
 row_entry_ids <- function(rows) {
     paste(rows$source, rows$location, rows$name, sep = "/")
 }
 
-# The qualifier and value of an entry's catalog.csv rows, one pair per row, as a
-# named character vector; a row with neither adds none. Half a pair, a pair
-# qualifying the kind, or a fixed other than true or false, or true without a
-# qualifier, is refused.
-row_pairs <- function(label, rows) {
-    mapply(
-        check_pair,
-        qualifier = rows$qualifier,
-        value = rows$value,
-        fixed = rows$fixed,
-        MoreArgs = list(label = label)
-    )
-    paired <- rows$qualifier != ""
-    setNames(rows$value[paired], rows$qualifier[paired])
-}
-
-check_pair <- function(label, qualifier, value, fixed) {
-    if ((qualifier == "") != (value == "")) {
-        stop(
-            sprintf(
-                "catalog.csv: %s has a qualifier and a value only together",
-                label
-            ),
-            call. = FALSE
-        )
-    }
-    if (qualifier == "kind") {
-        stop(
-            sprintf(
-                "catalog.csv: %s qualifies the kind, %s",
-                label,
-                "which its kind column holds"
-            ),
-            call. = FALSE
-        )
-    }
-    if (
-        !(fixed %in% c("true", "false")) || (fixed == "true" && qualifier == "")
-    ) {
-        stop(
-            sprintf(
-                "catalog.csv: %s has fixed '%s'; %s",
-                label,
-                fixed,
-                "true on a row with a qualifier, else false"
-            ),
-            call. = FALSE
-        )
-    }
-}
-
-# A set's keys from its terms.csv rows, the catalog's root: each the name
-# callers ask by, its kind and PSI-MS terms, the same on every row of the key,
-# and the qualifier values it fixes, one row per value; a row with neither fixes
-# none. apb-catalog checks the bundle's terms when it writes them.
-term_keys <- function(name, rows) {
-    names <- unique(rows$key)
-    keys <- lapply(names, function(key) {
-        found <- rows[rows$key == key, , drop = FALSE]
-        kinds <- sort_c(unique(found$kind))
-        terms <- sort_c(unique(found$cv_accession))
-        if (length(kinds) != 1L || length(terms) != 1L) {
-            stop(
-                sprintf(
-                    "%s: key '%s' has the kinds %s and the PSI-MS terms %s; %s",
-                    name,
-                    key,
-                    paste(kinds, collapse = ", "),
-                    paste(terms, collapse = ", "),
-                    "every row of a key has one of each"
-                ),
-                call. = FALSE
-            )
-        }
-        pairs <- found[found$qualifier != "", , drop = FALSE]
-        pairs <- pairs[!duplicated(pairs$qualifier), , drop = FALSE]
+# A set's keys from its keys.csv rows: each the name callers ask by, what it
+# means and its controlled-vocabulary accessions.
+set_keys <- function(rows) {
+    keys <- lapply(seq_len(nrow(rows)), function(index) {
         list(
-            key = key,
-            kind = kinds,
-            fixed = setNames(pairs$value, pairs$qualifier),
-            cv_accession = cell_list(terms)
+            key = rows$key[[index]],
+            definition = rows$definition[[index]],
+            cv_accession = cell_list(rows$cv_accession[[index]])
         )
     })
-    setNames(keys, names)
+    setNames(keys, rows$key)
 }
 
-# The requirement rows of a set's terms.csv: one per term, a key at one
-# location, that states one.
-term_requirements <- function(rows) {
+# The requirement rows of a set's key_locations.csv: one per key location that
+# states one.
+key_requirements <- function(rows) {
     stated <- rows[rows$requirement != "", , drop = FALSE]
-    terms <- paste(stated$key, stated$location, sep = "\x1f")
-    lapply(which(!duplicated(terms)), function(index) {
-        parts <- c(
-            strsplit(stated$location[[index]], "/", fixed = TRUE)[[1L]],
-            ""
-        )
+    lapply(seq_len(nrow(stated)), function(index) {
+        parts <- strsplit(stated$location[[index]], "/", fixed = TRUE)[[1L]]
         list(
             level = parts[[1L]],
             location = parts[[2L]],
@@ -219,19 +77,11 @@ term_requirements <- function(rows) {
     })
 }
 
-# The qualifier values a request for a key accepts besides its kind: the values
-# it fixes.
-key_accepted <- function(found) {
-    as.list(found$fixed)
-}
-
-# One entry from its catalog.csv rows, one per qualifier, its parsed id and its
-# key.
-row_entry <- function(rows, named, key) {
-    if (is.null(key)) {
-        stop(sprintf("%s: a field has no key", named$source), call. = FALSE)
-    }
-    entry_id <- row_entry_ids(rows[1L, , drop = FALSE])
+# One entry from its fields.csv row: its id is the row's source, location and
+# name joined by `/`.
+field_entry <- function(row) {
+    entry_id <- row_entry_ids(row)
+    named <- entry_id_fields(entry_id)
     reference <- list(
         level = named$level,
         location = named$attribute,
@@ -249,9 +99,7 @@ row_entry <- function(rows, named, key) {
             named$version
         ),
         reference = new_reference(reference),
-        key = key$key,
-        kind = key$kind,
-        qualifiers = row_pairs(entry_id, rows)
+        key = row$key
     )
 }
 
@@ -278,7 +126,7 @@ bound_entry <- function(entry, name) {
 # One vendor's entries per software of versions.csv, each reviewing every level
 # the bundle's entries name for its versions, when the set has vendor entries;
 # none otherwise.
-vendor_entries <- function(name, entries) {
+vendor_entries <- function(entries) {
     if (length(entries) == 0L) {
         return(list())
     }
@@ -288,17 +136,6 @@ vendor_entries <- function(name, entries) {
         function(found) found$software_name,
         character(1)
     ))
-    unknown <- setdiff(names(entries), software)
-    if (length(unknown) > 0L) {
-        stop(
-            sprintf(
-                "%s: no packaged rule declares the software %s",
-                name,
-                paste(sort_c(unknown), collapse = ", ")
-            ),
-            call. = FALSE
-        )
-    }
     lapply(software, function(vendor) {
         variants <- Filter(
             function(found) found$software_name == vendor,
@@ -319,18 +156,18 @@ vendor_entries <- function(name, entries) {
     })
 }
 
-# An app's entries, such as apb-fasta's; its producers.csv row names the run it
+# An app's entries, such as apb-fasta's; the set's sets.csv row names the run it
 # waits for and what to run.
-producer_entries <- function(producer, entries, run) {
+producer_entries <- function(producer, entries, head) {
     list(
         type = "producer",
         label = producer,
         producer = producer,
-        requires = cell_list(run$requires, "."),
-        instruction = if (identical(run$instruction, "")) {
+        requires = cell_list(head$requires, "."),
+        instruction = if (identical(head$instruction, "")) {
             NA_character_
         } else {
-            run$instruction
+            head$instruction
         },
         entries = entries
     )
@@ -346,27 +183,10 @@ annotation_entries <- function(convention, entries) {
     )
 }
 
-# A set's vocabulary from its sets.csv row, its kinds, its qualifiers and their
-# values, shaped as apb_catalog's SetVocabulary.
-set_vocabulary <- function(head, kind_rows, qualifier_rows, value_rows) {
-    qualifiers <- lapply(seq_len(nrow(qualifier_rows)), function(index) {
-        values <- value_rows[
-            value_rows$qualifier == qualifier_rows$qualifier[[index]],
-            ,
-            drop = FALSE
-        ]
-        list(
-            definition = qualifier_rows$definition[[index]],
-            values = setNames(as.list(values$definition), values$value)
-        )
-    })
-    list(
-        prefix = head$prefix,
-        definition = head$definition,
-        kind_definition = head$kind_definition,
-        kinds = setNames(as.list(kind_rows$definition), kind_rows$kind),
-        qualifiers = setNames(qualifiers, qualifier_rows$qualifier)
-    )
+# A set's vocabulary from its sets.csv row: what its fields are, and the prefix
+# that asks it alone.
+set_vocabulary <- function(head) {
+    list(prefix = head$prefix, definition = head$definition)
 }
 
 # The entries reviewed for one of a vendor's rule variants.
@@ -457,7 +277,6 @@ LoadedSet <- R6Class(
     public = list(
         name = NULL,
         vocabulary = NULL,
-        vocabulary_version = NULL,
         keys = NULL,
         description = NULL,
         vendors = NULL,
@@ -471,35 +290,20 @@ LoadedSet <- R6Class(
                 found[found$set == name, , drop = FALSE]
             }
             head <- set_head(rows("sets"), name)
-            keys <- term_keys(name, rows("terms"))
-            by_source <- source_entries(rows("catalog"), keys)
+            by_source <- source_entries(rows("fields"))
             sources <- names(by_source)
-            runs <- rows("producers")
             annotation <- startsWith(sources, "annotation:")
-            app <- !annotation & sources %in% runs$producer
+            app <- !annotation & sources == head$producer
             self$name <- name
-            self$vocabulary <- set_vocabulary(
-                head,
-                rows("kinds"),
-                rows("qualifiers"),
-                rows("qualifier_values")
-            )
-            self$vocabulary_version <- bundle$json(
-                "data",
-                "datapackage.json"
-            )$version
-            self$keys <- keys
+            self$vocabulary <- set_vocabulary(head)
+            self$keys <- set_keys(rows("keys"))
             self$description <- list(
                 purpose = head$purpose,
                 used_by = cell_list(head$used_by)
             )
-            self$vendors <- vendor_entries(
-                name,
-                by_source[!annotation & !app]
-            )
+            self$vendors <- vendor_entries(by_source[!annotation & !app])
             self$producers <- lapply(which(app), function(index) {
-                run <- runs[runs$producer == sources[[index]], , drop = FALSE]
-                producer_entries(sources[[index]], by_source[[index]], run)
+                producer_entries(sources[[index]], by_source[[index]], head)
             })
             self$annotations <- lapply(which(annotation), function(index) {
                 annotation_entries(
@@ -507,7 +311,7 @@ LoadedSet <- R6Class(
                     by_source[[index]]
                 )
             })
-            self$requirements <- term_requirements(rows("terms"))
+            self$requirements <- key_requirements(rows("key_locations"))
             private$by_version <- reviewed_versions(self$vendors)
         },
 
@@ -559,22 +363,11 @@ set_head <- function(head, name) {
     head
 }
 
-# A set's entries from its catalog.csv rows, one entry per field and key,
-# grouped by the source their ids name, in the order the sources first appear.
-source_entries <- function(rows, keys) {
-    ids <- row_entry_ids(rows)
-    fields <- paste(ids, rows$key, sep = "\x1f")
-    groups <- split(
-        seq_len(nrow(rows)),
-        factor(fields, levels = unique(fields))
-    )
-    entries <- lapply(unname(groups), function(index) {
-        field <- rows[index, , drop = FALSE]
-        row_entry(
-            field,
-            entry_id_fields(ids[[index[[1L]]]]),
-            keys[[field$key[[1L]]]]
-        )
+# A set's entries from its fields.csv rows, one entry per row, grouped by the
+# source their ids name, in the order the sources first appear.
+source_entries <- function(rows) {
+    entries <- lapply(seq_len(nrow(rows)), function(index) {
+        field_entry(rows[index, , drop = FALSE])
     })
     named_sources <- vapply(entries, entry_source, character(1))
     split(entries, factor(named_sources, levels = unique(named_sources)))
@@ -612,37 +405,15 @@ set_names <- function() {
 }
 
 # One catalog table of the bundle, as a data frame of strings with empty cells
-# as "", read once; its columns must be those datapackage.json declares.
+# as "", read once.
 table_rows <- function(bundle, table) {
     bundle$memo(paste0("table:", table), function() {
-        found <- read.csv(
+        read.csv(
             file.path(bundle$dir, "data", paste0(table, ".csv")),
             colClasses = "character",
             na.strings = character(0),
             check.names = FALSE,
             encoding = "UTF-8"
         )
-        resources <- bundle$json("data", "datapackage.json")$resources
-        resource <- Filter(
-            function(found) identical(found$name, table),
-            resources
-        )[[1L]]
-        declared <- vapply(
-            resource$schema$fields,
-            function(field) field$name,
-            character(1)
-        )
-        if (!identical(names(found), declared)) {
-            stop(
-                sprintf(
-                    "%s.csv has the columns %s, not %s",
-                    table,
-                    paste(names(found), collapse = ", "),
-                    paste(declared, collapse = ", ")
-                ),
-                call. = FALSE
-            )
-        }
-        found
     })
 }

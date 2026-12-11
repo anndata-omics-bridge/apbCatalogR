@@ -1,27 +1,27 @@
 {
-  "bundle_format": 5,
-  "version": "0.1.5",
-  "apb_catalog_version": "0.1.5",
-  "apb2_version": "0.1.2",
+  "bundle_format": 6,
+  "version": "0.1.7",
+  "apb_catalog_version": "0.1.7",
+  "apb2_version": "0.1.4",
   "sets": [
     "abundance_alpha",
     "confidence_alpha",
     "proteobench_entrapment_alpha",
+    "proteobench_fasta_alpha",
+    "proteobench_vendor_alpha",
     "apb_alpha",
     "obs_annotation_alpha",
     "fasta_peptides_alpha",
     "fasta_proteins_alpha",
-    "chromatography_alpha"
+    "chromatography_alpha",
+    "identity_alpha"
   ],
   "files": [
-    "data/catalog.csv",
-    "data/datapackage.json",
-    "data/kinds.csv",
-    "data/producers.csv",
-    "data/qualifier_values.csv",
-    "data/qualifiers.csv",
+    "data/fields.csv",
+    "data/key_locations.csv",
+    "data/keys.csv",
+    "data/schema.sql",
     "data/sets.csv",
-    "data/terms.csv",
     "data/versions.csv"
   ]
 }

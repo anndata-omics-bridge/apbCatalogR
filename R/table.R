@@ -12,6 +12,9 @@ KEY_COLUMNS <- c(
     "name"
 )
 
+# Every column of catalog_table().
+TABLE_COLUMNS <- c(KEY_COLUMNS, "key", "requirement", "entry_id")
+
 # The column an entry names: its name, or the prefix it is found by.
 field_name <- function(entry) {
     reference <- entry$reference
@@ -19,21 +22,6 @@ field_name <- function(entry) {
         return(reference$name)
     }
     paste0("prefix:", reference$prefix)
-}
-
-# The set's qualifiers, in vocabulary order; the kind is a column of its own.
-qualifier_names <- function(set) {
-    names(set$vocabulary$qualifiers)
-}
-
-# One qualifier.<name> column per qualifier of the set, NA where no value is
-# given.
-qualifier_columns <- function(set, values) {
-    qualifiers <- qualifier_names(set)
-    setNames(
-        as.list(unname(values[qualifiers])),
-        sprintf("qualifier.%s", qualifiers)
-    )
 }
 
 # The entry's version label: the one its id names, and for a vendor entry of
@@ -52,25 +40,21 @@ entry_version <- function(entry, software_version_pattern) {
 }
 
 # One table row: who writes the field and for which version, where it lives,
-# its key and qualifiers, and its requirement.
+# its key and its requirement.
 entry_row <- function(set_name, set, source, software_version_pattern, entry) {
     reference <- entry$reference
-    requirement <- row_requirement(set$requirements, entry)
-    c(
-        list(
-            set = set_name,
-            source = source,
-            version = entry_version(entry, software_version_pattern),
-            software_version_pattern = software_version_pattern,
-            level = reference$level,
-            slot = reference$location,
-            table = reference$table,
-            name = field_name(entry),
-            key = entry$key,
-            kind = entry$kind
-        ),
-        qualifier_columns(set, entry$qualifiers),
-        list(requirement = requirement, entry_id = entry$entry_id)
+    list(
+        set = set_name,
+        source = source,
+        version = entry_version(entry, software_version_pattern),
+        software_version_pattern = software_version_pattern,
+        level = reference$level,
+        slot = reference$location,
+        table = reference$table,
+        name = field_name(entry),
+        key = entry$key,
+        requirement = row_requirement(set$requirements, entry),
+        entry_id = entry$entry_id
     )
 }
 
@@ -93,16 +77,6 @@ set_rows <- function(set_name, set) {
         }
     ))
     c(vendor_rows, other_rows)
-}
-
-# The table's columns around the given qualifier.<name> columns.
-table_columns <- function(qualifiers) {
-    c(KEY_COLUMNS, "key", "kind", qualifiers, "requirement", "entry_id")
-}
-
-# The table's columns for one set: one qualifier.<name> column per qualifier.
-set_columns <- function(set) {
-    table_columns(sprintf("qualifier.%s", qualifier_names(set)))
 }
 
 # A data frame from rows given as named lists; a column a row lacks is NA there.
@@ -143,19 +117,13 @@ records_frame <- function(rows, columns, lists = character(0)) {
 #'   applies to every version), `software_version_pattern` (`NA` for an entry
 #'   of every software version), `level`, `slot` (`layers`, `var`, `obs` or
 #'   `varm`), `table` (the `varm` table, else `NA`), `name` (the field's name;
-#'   `prefix:<prefix>` for a field found by column-name prefix), `key`, `kind`,
-#'   one `qualifier.<name>` column per other qualifier, `requirement` and
-#'   `entry_id`.
+#'   `prefix:<prefix>` for a field found by column-name prefix), `key`,
+#'   `requirement` and `entry_id`.
 #' @export
 #' @examples
 #' head(catalog_table("confidence_alpha"))
 catalog_table <- function(set_name = NULL) {
     names <- if (is.null(set_name)) set_names() else set_name
-    loaded <- lapply(names, load_set)
-    rows <- concat(Map(set_rows, names, loaded))
-    columns <- unique(unlist(lapply(loaded, set_columns), use.names = FALSE))
-    records_frame(
-        rows,
-        table_columns(columns[startsWith(columns, "qualifier.")])
-    )
+    rows <- concat(Map(set_rows, names, lapply(names, load_set)))
+    records_frame(rows, TABLE_COLUMNS)
 }

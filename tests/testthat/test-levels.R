@@ -122,25 +122,44 @@ test_that("get returns NULL where [[ signals an error, and name says which field
     expect_identical(layers$name("Q_Value"), "Q_Value")
 })
 
-test_that("get and name take the qualifiers a key leaves open", {
+test_that("get and name read a key by its name alone", {
     layers <- DataCatalog$new(
         synthetic_result("diann_v2-peptidoform_ion"),
         "chromatography_alpha"
     )$levels$peptidoform_ion$layers
-    expect_identical(layers$name("retention_time", unit = "minute"), "RT")
-    expect_null(layers$get("retention_time", unit = "second"))
+    expect_identical(layers$name("retention_time"), "RT")
     expect_identical(
-        dim(layers$get("retention_time", unit = "minute")),
+        dim(layers$get("retention_time")),
         dim(layers[["retention_time"]])
     )
-    expect_error(layers$get("RT", unit = "minute"), "unknown key 'RT'")
+    expect_error(layers$get("retention_time", unit = "minute"), "unused")
     names <- Catalog$new(
         "DIA-NN",
         "2.2.0",
         "chromatography_alpha"
     )$levels$peptidoform_ion$layers
-    expect_identical(names$get("retention_time", unit = "minute"), "RT")
-    expect_null(names$get("retention_time", unit = "second"))
+    expect_identical(names$get("retention_time"), "RT")
+})
+
+test_that("a var field apb2 left out for holding one value gives that value per feature", {
+    result <- synthetic_result("edge-single-valued")
+    features <- nrow(result$levels$peptidoform_ion$var)
+    catalog <- DataCatalog$new(result, "identity_alpha")
+    var <- catalog$levels$peptidoform_ion$var
+    expect_false("Precursor_Charge" %in% colnames(result$levels[[1L]]$var))
+    expect_identical(var$name("charge"), "Precursor_Charge")
+    expect_identical(var$get("charge"), rep(2L, features))
+    expect_identical(var$get("Precursor_Charge"), rep(2L, features))
+    expect_identical(var[c("charge")]$Precursor_Charge, rep(2L, features))
+    fields <- catalog$fields()
+    charge <- fields[fields$name == "Precursor_Charge", ]
+    expect_identical(charge$present, TRUE)
+    expect_identical(charge$constant, "2")
+    layers <- DataCatalog$new(
+        result,
+        "confidence_alpha"
+    )$levels$peptidoform_ion$layers
+    expect_null(layers$get("pep"))
 })
 
 test_that("an app's set opens once it has run; varm fields are table/column", {
@@ -216,7 +235,7 @@ test_that("a prefix tells a key from the vendor column of its name", {
     expect_identical(names(var[c("v:q_value")]), "q_value")
 })
 
-test_that("a prefix of no composed set or a qualified vendor name fails", {
+test_that("a prefix of no composed set fails", {
     result <- synthetic_result("sage-peptidoform_ion")
     var <- DataCatalog$new(
         result,
@@ -224,7 +243,6 @@ test_that("a prefix of no composed set or a qualified vendor name fails", {
     )$levels$peptidoform_ion$var
     expect_error(var$get("a:intensity"), "unknown prefix 'a'.*prefixes: c, v")
     expect_error(var$get("c:intensity"), "unknown key 'intensity'")
-    expect_error(var$get("v:q_value", stage = "run"), "takes no qualifiers")
 })
 
 test_that("a catalog answers its own prefix and no vendor name", {

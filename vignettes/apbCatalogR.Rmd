@@ -210,16 +210,13 @@ ion$layers$name("pep")
 ```
 
 A lookup the catalog cannot answer with one field signals `UnresolvedField`
-rather than choosing silently. Spectronaut does not document how its protein
-quantity combines the precursors, so asking for a summed one is unknown there:
+rather than choosing silently. DIA-NN 1.9 reports two protein intensities
+normalized as the run's settings chose, so that key is ambiguous there:
 
 ```{r unresolved}
-spectronaut <- Catalog$new("Spectronaut", "21.0", "abundance_alpha")
+diann_19 <- Catalog$new("DIA-NN", "1.9.2", "abundance_alpha")
 tryCatch(
-    spectronaut$levels$protein$layers$get(
-        "intensity_norm_settings",
-        aggregation = "sum"
-    ),
+    diann_19$levels$protein$layers$get("intensity_norm_settings"),
     UnresolvedField = function(condition) conditionMessage(condition)
 )
 ```
@@ -254,19 +251,19 @@ protein$layers$name("intensity_norm_settings")
 protein$layers[["intensity_norm_settings"]]
 ```
 
-# Several sets and qualifiers
+# Several sets
 
-`DataCatalog$new()` composes several sets on one result. A key may leave a
-qualifier open, such as the unit of a retention time; `$get()` and `$name()`
-narrow it, and a lookup no field answers gives `NULL`:
+`DataCatalog$new()` composes several sets on one result, and a level answers
+the keys of each. A key names one meaning, such as the measured retention time
+or the one the software predicts; a lookup no field answers gives `NULL`:
 
 ```{r compose}
 both <- DataCatalog$new(result, "confidence_alpha", "chromatography_alpha")
 both
 rt <- both$levels$peptidoform_ion
 rt$layers$keys()
-rt$layers$name("retention_time", unit = "minute")
-rt$layers$get("retention_time", unit = "second")
+rt$layers$name("retention_time")
+rt$layers$get("predicted_retention_time")
 ```
 
 # Sets an app or an annotation answers

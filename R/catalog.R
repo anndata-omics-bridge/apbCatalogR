@@ -221,39 +221,16 @@ Lookups <- R6Class(
             self$views <- views
         },
 
-        # The request for a key, or for every key when key is NULL, narrowed by
-        # further qualifiers; a qualifier naming the kind or a value the key
-        # already fixes is an error.
-        request = function(level, location, key, qualifiers) {
-            found <- if (is.null(key)) NULL else self$set$key(key)
-            fixed <- if (is.null(found)) list() else key_accepted(found)
-            named <- c("kind", names(fixed))
-            clashing <- named[named %in% names(qualifiers)]
-            if (length(clashing) > 0L) {
-                stop(
-                    sprintf(
-                        "ask by key; %s fixes %s",
-                        key %||% "the lookup",
-                        paste(clashing, collapse = ", ")
-                    ),
-                    call. = FALSE
-                )
+        # The request for a key, or for every key when key is NULL; an error
+        # when the set has no such key.
+        request = function(level, location, key) {
+            if (!is.null(key)) {
+                self$set$key(key)
             }
-            field_request(
-                level,
-                location,
-                key,
-                c(fixed, lapply(qualifiers, unname)),
-                kind = found$kind
-            )
+            field_request(level, location, key)
         },
 
         answer = function(request, absent_pending = FALSE) {
-            check_predicate(
-                self$set$vocabulary,
-                request$kind,
-                request$qualifiers
-            )
             view <- self$views[[request$level]] %||%
                 AbsentLevel$new(request$level)
             view$resolve(request, absent_pending)
@@ -261,17 +238,8 @@ Lookups <- R6Class(
 
         # The answer to one key; requirements were checked when the catalog
         # opened.
-        lookup = function(
-            level,
-            location,
-            key,
-            qualifiers,
-            absent_pending = FALSE
-        ) {
-            self$answer(
-                self$request(level, location, key, qualifiers),
-                absent_pending
-            )
+        lookup = function(level, location, key, absent_pending = FALSE) {
+            self$answer(self$request(level, location, key), absent_pending)
         },
 
         # Every required or recommended field a bound level lacks, each as its
@@ -289,8 +257,7 @@ Lookups <- R6Class(
                 resolution <- self$answer(self$request(
                     row$level,
                     row$location,
-                    row$key,
-                    list()
+                    row$key
                 ))
                 if (resolution$status != "missing") {
                     return(NULL)
@@ -304,33 +271,21 @@ Lookups <- R6Class(
         # The one field asked for, NULL when the level has none; with
         # `absent_pending`, also when only a field whose producer has not run
         # would answer.
-        find = function(
-            level,
-            location,
-            key,
-            qualifiers,
-            absent_pending = FALSE
-        ) {
-            self$lookup(
-                level,
-                location,
-                key,
-                qualifiers,
-                absent_pending
-            )$found()
+        find = function(level, location, key, absent_pending = FALSE) {
+            self$lookup(level, location, key, absent_pending)$found()
         },
 
         # Every field one key names on a level.
         find_all = function(level, location, key) {
             answer_fields(
-                self$lookup(level, location, key, list()),
+                self$lookup(level, location, key),
                 self$views[[level]]
             )
         },
 
-        keys = function(level, location, qualifiers) {
+        keys = function(level, location) {
             held_keys(
-                self$answer(self$request(level, location, NULL, qualifiers)),
+                self$answer(self$request(level, location, NULL)),
                 self$views[[level]]
             )
         },
@@ -338,20 +293,14 @@ Lookups <- R6Class(
         # How this set alone answers keys, as a name with its prefix asks it.
         alone = function() {
             list(
-                find = function(
-                    level,
-                    location,
-                    key,
-                    qualifiers,
-                    absent_pending = FALSE
-                ) {
-                    self$find(level, location, key, qualifiers, absent_pending)
+                find = function(level, location, key, absent_pending = FALSE) {
+                    self$find(level, location, key, absent_pending)
                 },
                 find_all = function(level, location, key) {
                     self$find_all(level, location, key)
                 },
                 offered = function(level, location) {
-                    self$keys(level, location, list())
+                    self$keys(level, location)
                 },
                 known = names(self$set$keys),
                 sets = list()
@@ -394,8 +343,8 @@ held_keys <- function(resolution, view) {
 }
 
 # Every field an answer names: none when missing, one when resolved, each match
-# when ambiguous. A field the key may name that is undecided, or whose producer
-# has not run, signals UnresolvedField.
+# when ambiguous. A field the key may name whose producer has not run signals
+# UnresolvedField.
 answer_fields <- function(resolution, view) {
     if (resolution$status != "ambiguous") {
         found <- resolution$found()
@@ -409,8 +358,7 @@ answer_fields <- function(resolution, view) {
     blocked <- vapply(
         resolution$candidates,
         function(candidate) {
-            length(candidate$undecided) > 0L ||
-                !(reference_key(candidate$reference) %in% answering)
+            !(reference_key(candidate$reference) %in% answering)
         },
         logical(1)
     )
@@ -420,36 +368,13 @@ answer_fields <- function(resolution, view) {
     lapply(resolution$candidates, function(candidate) candidate$reference)
 }
 
-qualifier_arguments <- function(...) {
-    qualifiers <- list(...)
-    if (
-        length(qualifiers) > 0L &&
-            (is.null(names(qualifiers)) || any(names(qualifiers) == ""))
-    ) {
-        stop("qualifiers are named, such as unit = \"minute\"", call. = FALSE)
-    }
-    qualifiers
-}
-
 # The rows in catalog_table()'s column order, then present and constant,
-# however many sets and qualifiers they come from; with no rows, the columns of
-# the first set.
+# however many sets they come from; with no rows and no set, no columns.
 fields_frame <- function(rows, sets) {
-    if (length(rows) == 0L) {
-        columns <- if (length(sets) > 0L) {
-            c(set_columns(sets[[1L]]), "present", "constant")
-        }
-        return(records_frame(list(), columns %||% character(0)))
+    columns <- if (length(rows) > 0L || length(sets) > 0L) {
+        c(TABLE_COLUMNS, "present", "constant")
     }
-    named <- unique(unlist(lapply(rows, names), use.names = FALSE))
-    records_frame(
-        rows,
-        c(
-            table_columns(named[startsWith(named, "qualifier.")]),
-            "present",
-            "constant"
-        )
-    )
+    records_frame(rows, columns %||% character(0))
 }
 
 #' Which column one software version reports for each meaning
@@ -459,10 +384,9 @@ fields_frame <- function(rows, sets) {
 #' pattern give each level's fields. `levels` have the slots of a
 #' [DataCatalog]'s levels, holding names: a slot answers one of the set's keys,
 #' such as `"intensity_norm_settings"`, with the field's name, and its `$get()`
-#' takes further qualifiers, such as `unit`. Lookups that several fields answer,
-#' or that an unreviewed level cannot, signal `UnresolvedField`. `enforce`
-#' checks the set's requirements against the rule's levels once, when the
-#' catalog opens.
+#' returns the name or `NULL`. Lookups that several fields answer, or that an
+#' unreviewed level cannot, signal `UnresolvedField`. `enforce` checks the
+#' set's requirements against the rule's levels once, when the catalog opens.
 #'
 #' @field description What this set holds and who uses it.
 #' @return The class generator; `Catalog$new()` returns a `Catalog`.
@@ -505,26 +429,14 @@ Catalog <- R6Class(
             private$lookups <- Lookups$new(set_name, set, views)
             enforce_sets(list(private$lookups), enforce)
             lookup <- list(
-                find = function(
-                    level,
-                    location,
-                    key,
-                    qualifiers,
-                    absent_pending = FALSE
-                ) {
-                    private$lookups$find(
-                        level,
-                        location,
-                        key,
-                        qualifiers,
-                        absent_pending
-                    )
+                find = function(level, location, key, absent_pending = FALSE) {
+                    private$lookups$find(level, location, key, absent_pending)
                 },
                 find_all = function(level, location, key) {
                     private$lookups$find_all(level, location, key)
                 },
                 offered = function(level, location) {
-                    private$lookups$keys(level, location, list())
+                    private$lookups$keys(level, location)
                 },
                 known = names(set$keys),
                 sets = setNames(
@@ -676,20 +588,8 @@ DataCatalog <- R6Class(
             lookup <- composed_lookup(
                 private$sets,
                 private$known,
-                function(
-                    level,
-                    location,
-                    key,
-                    qualifiers,
-                    absent_pending = FALSE
-                ) {
-                    private$find(
-                        level,
-                        location,
-                        key,
-                        qualifiers,
-                        absent_pending
-                    )
+                function(level, location, key, absent_pending = FALSE) {
+                    private$find(level, location, key, absent_pending)
                 }
             )
             self$levels <- setNames(
@@ -749,23 +649,11 @@ DataCatalog <- R6Class(
 
         # The field one key names, asked of every set that defines the key; the
         # first found.
-        find = function(
-            level,
-            location,
-            key,
-            qualifiers,
-            absent_pending = FALSE
-        ) {
+        find = function(level, location, key, absent_pending = FALSE) {
             found <- lapply(
-                defining_sets(private$sets, private$known, key, qualifiers),
+                defining_sets(private$sets, private$known, key),
                 function(lookups) {
-                    lookups$find(
-                        level,
-                        location,
-                        key,
-                        qualifiers,
-                        absent_pending
-                    )
+                    lookups$find(level, location, key, absent_pending)
                 }
             )
             Find(Negate(is.null), found)
@@ -884,15 +772,10 @@ check_answers <- function(name, set, metadata) {
     )
 }
 
-# Whether a set declares every qualifier a request names.
-declares <- function(lookups, qualifiers) {
-    all(names(qualifiers) %in% names(lookups$set$vocabulary$qualifiers))
-}
-
 # The keys a level offers at one location, from every set.
 composed_keys <- function(sets, level, location) {
     offered <- unlist(
-        lapply(sets, function(lookups) lookups$keys(level, location, list())),
+        lapply(sets, function(lookups) lookups$keys(level, location)),
         use.names = FALSE
     )
     if (is.null(offered)) character(0) else sort_c(unique(offered))
@@ -924,17 +807,15 @@ composed_lookup <- function(sets, known, find) {
 # Every field one key names, from every set that defines the key.
 composed_fields <- function(sets, known, level, location, key) {
     found <- concat(lapply(
-        defining_sets(sets, known, key, list()),
+        defining_sets(sets, known, key),
         function(lookups) lookups$find_all(level, location, key)
     ))
     keys <- vapply(found, reference_key, character(1))
     unname(found[!duplicated(keys)])
 }
 
-# The sets that define a key and declare every further qualifier asked; the
-# first that defines it when none declares them, so its lookup names what it
-# lacks.
-defining_sets <- function(sets, known, key, qualifiers) {
+# The sets that define a key; an error when no composed set defines it.
+defining_sets <- function(sets, known, key) {
     found <- Filter(function(lookups) key %in% names(lookups$set$keys), sets)
     if (length(found) == 0L) {
         stop(
@@ -946,8 +827,7 @@ defining_sets <- function(sets, known, key, qualifiers) {
             call. = FALSE
         )
     }
-    declaring <- Filter(function(lookups) declares(lookups, qualifiers), found)
-    if (length(declaring) > 0L) declaring else found[1L]
+    found
 }
 
 # Whether every set's fields for one key contain, or are contained in, every
@@ -967,7 +847,7 @@ nested_fields <- function(fields) {
 }
 
 # Sets that share a key name the same fields with it, level by level and slot by
-# slot; a set may name more, told apart by a qualifier the other set lacks.
+# slot; one set may name more than the other.
 check_shared_keys <- function(sets) {
     named <- shared_key_fields(sets)
     clashing <- names(named)[!vapply(named, nested_fields, logical(1))]
@@ -1019,30 +899,30 @@ shared_key_fields <- function(sets) {
 }
 
 # The rows of one level's fields: those it holds, and for a reviewed level those
-# it lacks, with the single value of a field apb2 left out.
+# it lacks, with the single value of a field apb2 left out. A left-out var or
+# obs field is present, since lookups answer its value on every row; a left-out
+# layer is not.
 level_fields <- function(lookups, view, level) {
-    rows <- lapply(lookups$rows(view, view$entries), function(row) {
-        c(row, list(present = TRUE, constant = NA_character_))
-    })
-    if (!inherits(view, "ReviewedLevel")) {
-        return(rows)
-    }
-    held <- vapply(view$entries, function(entry) entry$entry_id, character(1))
     left_out <- level_left_out(level)
-    absent <- Filter(
-        function(entry) !(entry$entry_id %in% held),
-        variant_entries(view$rule$vendor, view$rule$variant)
-    )
-    c(
-        rows,
+    with_constant <- function(entries, present) {
         Map(
             function(entry, row) {
                 constant <- left_out[[reference_key(entry$reference)]] %||%
                     NA_character_
-                c(row, list(present = FALSE, constant = constant))
+                c(row, list(present = present, constant = constant))
             },
-            absent,
-            lookups$rows(view, absent)
+            entries,
+            lookups$rows(view, entries)
         )
+    }
+    rows <- with_constant(view$entries, TRUE)
+    if (!inherits(view, "ReviewedLevel")) {
+        return(unname(rows))
+    }
+    held <- vapply(view$entries, function(entry) entry$entry_id, character(1))
+    absent <- Filter(
+        function(entry) !(entry$entry_id %in% held),
+        variant_entries(view$rule$vendor, view$rule$variant)
     )
+    unname(c(rows, with_constant(absent, FALSE)))
 }

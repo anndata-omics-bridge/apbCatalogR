@@ -23,25 +23,6 @@ test_that("an entry id names where its field lives", {
     expect_identical(prefix$name, "factor_value_*")
 })
 
-test_that("a malformed entry id is refused", {
-    malformed <- c(
-        "DIA-NN/2.x/peptidoform_ion/layers/PEP",
-        "DIA-NN/2.x/peptidoform_ion/obsm/X_pca/-",
-        "DIA-NN/-/peptidoform_ion/layers/PEP/-",
-        "*/2.x/peptidoform_ion/layers/PEP/-",
-        "DIA-NN/2.x/peptidoform_ion/layers/-/PEP",
-        "DIA-NN/2.x/peptidoform_ion/var/Q/Q_Value",
-        "DIA-NN/2.x/peptidoform_ion/var/-/*"
-    )
-    for (text in malformed) {
-        expect_error(
-            apbCatalogR:::entry_id_fields(text),
-            "entry id",
-            label = text
-        )
-    }
-})
-
 test_that("an entry of every level takes the level it answers on", {
     expect_identical(
         apbCatalogR:::entry_id_fields(

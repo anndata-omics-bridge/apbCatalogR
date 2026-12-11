@@ -1,8 +1,8 @@
 # Which cataloged fields every rule supplies, and whether each level meets its
 # set; apb_catalog.coverage.
 
-# The columns before the set's qualifier.<name> columns; producer, requirement,
-# needs and verdict follow.
+# One row per cataloged or required field of one rule level; a level with
+# neither has one row without a key.
 COVERAGE_COLUMNS <- c(
     "software",
     "version",
@@ -12,7 +12,10 @@ COVERAGE_COLUMNS <- c(
     "table",
     "name",
     "key",
-    "kind"
+    "producer",
+    "requirement",
+    "needs",
+    "verdict"
 )
 
 SEVERITY <- c(required = "fail", recommended = "warn", optional = "pass")
@@ -70,11 +73,10 @@ sets <- function() {
 #' @return A data frame with columns `software` (the quantification software of
 #'   the rule), `version` (the label), `software_version_pattern`, `level`,
 #'   `slot`, `table` (the `varm` table, else `NA`), `name` (the field's name,
-#'   `NA` when unsupported), `key`, `kind`, one `qualifier.<name>` column per
-#'   other qualifier of the set, as in [catalog_table()], `producer` (the app,
-#'   `NA` for the quantification software's fields), `requirement`, `needs`
-#'   (what to run before the field exists) and `verdict` (`NA` for a set
-#'   without requirements).
+#'   `NA` when unsupported), `key`, `producer` (the app, `NA` for the
+#'   quantification software's fields), `requirement`, `needs` (what to run
+#'   before the field exists) and `verdict` (`NA` for a set without
+#'   requirements).
 #' @export
 #' @examples
 #' head(rule_coverage("abundance_alpha"))
@@ -103,19 +105,7 @@ rule_coverage <- function(set_name) {
             }))
         )
     }
-    records_frame(rows, coverage_columns(set))
-}
-
-# The coverage table's columns for one set: see rule_coverage().
-coverage_columns <- function(set) {
-    c(
-        COVERAGE_COLUMNS,
-        sprintf("qualifier.%s", qualifier_names(set)),
-        "producer",
-        "requirement",
-        "needs",
-        "verdict"
-    )
+    records_frame(rows, COVERAGE_COLUMNS)
 }
 
 variant_rows <- function(set, software, variant, vendor_entries) {
@@ -145,13 +135,13 @@ variant_rows <- function(set, software, variant, vendor_entries) {
     rows <- lapply(found, function(item) {
         c(
             base,
-            coverage_field(set, item$entry, item$producer),
+            coverage_field(item$entry, item$producer),
             list(requirement = row_requirement(required, item$entry))
         )
     })
     rows <- c(
         rows,
-        lapply(missing, function(row) c(base, requirement_field(set, row)))
+        lapply(missing, function(row) c(base, requirement_field(row)))
     )
     if (length(rows) == 0L) {
         rows <- list(base)
@@ -173,15 +163,9 @@ unmet_requirements <- function(required, found) {
     )
 }
 
-# A coverage row's field for a required key no field answers: the key, kind and
-# fixed qualifiers.
-requirement_field <- function(set, row) {
-    key <- set$key(row$key)
-    c(
-        list(key = row$key, kind = key$kind),
-        qualifier_columns(set, key$fixed),
-        list(slot = row$location, requirement = row$requirement)
-    )
+# A coverage row's field for a required key no field answers.
+requirement_field <- function(row) {
+    list(key = row$key, slot = row$location, requirement = row$requirement)
 }
 
 # The apps' fields on a rule level: every entry of an app counts, with what to
@@ -227,24 +211,14 @@ coverage_verdict <- function(requirements) {
     if ("warn" %in% severities) "warn" else "pass"
 }
 
-coverage_field <- function(set, entry, producer) {
+coverage_field <- function(entry, producer) {
     reference <- entry$reference
-    c(
-        list(
-            slot = reference$location,
-            table = reference$table,
-            name = reference$name,
-            key = entry$key,
-            kind = entry$kind
-        ),
-        qualifier_columns(set, entry$qualifiers),
-        list(
-            producer = if (is.null(producer)) NULL else producer$producer,
-            needs = if (is.null(producer)) {
-                NA_character_
-            } else {
-                producer$instruction
-            }
-        )
+    list(
+        slot = reference$location,
+        table = reference$table,
+        name = reference$name,
+        key = entry$key,
+        producer = if (is.null(producer)) NULL else producer$producer,
+        needs = if (is.null(producer)) NA_character_ else producer$instruction
     )
 }

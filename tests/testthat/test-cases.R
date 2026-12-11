@@ -20,11 +20,7 @@ test_that("Catalog answers every bundle case as apb-catalog does", {
             expect_json_equal(
                 outcome,
                 request$outcome,
-                paste(
-                    label,
-                    request$level,
-                    jsonlite::toJSON(request$qualifiers)
-                )
+                paste(label, request$level, request$key)
             )
         }
         for (keys in case$keys) {
@@ -52,14 +48,23 @@ named_data <- function(result, request, name) {
         return(apbCatalogR:::level_layer(level, name))
     }
     if (request$location == "obs") {
-        return(level$obs[[name]])
+        return(column_data(level, level$obs, "obs", name))
     }
     parts <- strsplit(name, "/", fixed = TRUE)[[1L]]
     if (length(parts) == 2L) {
         level$varm[[parts[[1L]]]][[parts[[2L]]]]
     } else {
-        level$var[[name]]
+        column_data(level, level$var, "var", name)
     }
+}
+
+# A var or obs column; one apb2 left out for holding one value, as its result record gives it, is that value on every row.
+column_data <- function(level, frame, location, name) {
+    if (name %in% colnames(frame)) {
+        return(frame[[name]])
+    }
+    single <- level$uns$apb$parse$result$uninformative_fields$single_valued
+    rep(single[[location]][[name]]$value, nrow(frame))
 }
 
 test_that("DataCatalog answers every bundle case as apb-catalog does", {
@@ -78,29 +83,28 @@ test_that("DataCatalog answers every bundle case as apb-catalog does", {
         if (is.null(catalog)) {
             next
         }
+        # apb-catalog records what `name` gives; `get` reads the data it names,
+        # and reads a field whose app has not run as absent.
         for (request in case$requests) {
             slot <- slot_of(catalog, request)
-            outcome <- outcome_of(function() {
-                do.call(slot$get, slot_arguments(request))
-            })
-            request_label <- paste(
-                label,
-                request$level,
-                jsonlite::toJSON(request$qualifiers)
-            )
+            request_label <- paste(label, request$level, request$key)
             expected <- request$outcome
             if (!is.null(expected$error)) {
-                expect_json_equal(outcome, expected, request_label)
+                expect_json_equal(
+                    outcome_of(function() name_of(slot, request)),
+                    expected,
+                    request_label
+                )
                 next
             }
             expect_identical(
-                outcome$value,
+                slot$get(request$key),
                 named_data(result, request, expected$name),
                 label = request_label
             )
             if (!is.null(expected$name)) {
                 expect_identical(
-                    do.call(slot$name, slot_arguments(request)),
+                    slot$name(request$key),
                     expected$name,
                     label = request_label
                 )

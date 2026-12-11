@@ -37,6 +37,7 @@ Level <- R6Class(
         initialize = function(name, level, lookup) {
             self$name <- name
             private$level <- level
+            single <- level_single_valued(level)
             self$layers <- Slot$new(
                 name,
                 "layers",
@@ -50,20 +51,22 @@ Level <- R6Class(
                 lookup,
                 function(reference) {
                     if (is.na(reference$table)) {
-                        level$var[[reference$name]]
+                        level_column(level$var, reference$name, single$var)
                     } else {
                         level$varm[[reference$table]][[reference$name]]
                     }
                 },
-                colnames(level$var),
+                c(colnames(level$var), names(single$var)),
                 columns_frame
             )
             self$obs <- Columns$new(
                 name,
                 "obs",
                 lookup,
-                function(reference) level$obs[[reference$name]],
-                colnames(level$obs),
+                function(reference) {
+                    level_column(level$obs, reference$name, single$obs)
+                },
+                c(colnames(level$obs), names(single$obs)),
                 columns_frame
             )
         }
@@ -140,9 +143,9 @@ LevelNames <- R6Class(
 #'
 #' `[[` reads a key, else the level's own name; `$keys()` lists the catalog's
 #' keys only. `$get()` returns `NULL` where `[[` signals an error, `$name()` the
-#' field's name; both take the qualifiers a key leaves open. A set's prefix,
-#' `"c:q_value"`, asks that set alone and never the level's own name;
-#' `"v:q_value"` asks the level's own name alone. The design follows the Python
+#' field's name. A set's prefix, `"c:q_value"`, asks that set alone and never
+#' the level's own name; `"v:q_value"` asks the level's own name alone. The
+#' design follows the Python
 #' package [cf_xarray](https://cf-xarray.readthedocs.io), whose accessor finds a
 #' variable by its CF-convention standard name before its own name.
 #'
@@ -166,31 +169,25 @@ Slot <- R6Class(
             private$named <- named
         },
 
-        #' @description The field a key names, narrowed by further qualifiers,
-        #'   else the level's own field of that name.
+        #' @description The field a key names, else the level's own field of
+        #'   that name.
         #' @param key A key, or the level's own name.
-        #' @param ... Further qualifiers by name, such as `unit = "minute"`.
         #' @return A matrix for layers, a vector for var and obs, a name without
         #'   data; `NULL` when it is neither. A field whose app has not run on
         #'   the result is absent, as AnnData's `get` finds no column; `[[`
         #'   says what to run.
-        get = function(key, ...) {
-            reference <- private$reference(
-                key,
-                qualifier_arguments(...),
-                absent_pending = TRUE
-            )
+        get = function(key) {
+            reference <- private$reference(key, absent_pending = TRUE)
             if (is.null(reference)) NULL else private$read(reference)
         },
 
         #' @description The name of the field `get` reads; an error when the
         #'   name is neither a key the level answers nor one of its own names.
         #' @param key A key, or the level's own name.
-        #' @param ... Further qualifiers by name, such as `unit = "minute"`.
         #' @return The field's name, such as `"PEP"`; `table/column` for a
         #'   column of a `varm` table.
-        name = function(key, ...) {
-            slot_name(private$found(key, qualifier_arguments(...)))
+        name = function(key) {
+            slot_name(private$found(key))
         },
 
         #' @description The keys the level offers in this slot.
@@ -208,17 +205,16 @@ Slot <- R6Class(
 
         # What `[[` reads: an error where `get` returns NULL.
         item = function(key) {
-            private$read(private$found(key, list()))
+            private$read(private$found(key))
         },
 
-        reference = function(name, qualifiers, absent_pending = FALSE) {
-            route <- slot_route(private$lookup, name, qualifiers)
-            if (route_asks(route, qualifiers)) {
+        reference = function(name, absent_pending = FALSE) {
+            route <- slot_route(private$lookup, name)
+            if (route_asks(route)) {
                 found <- route$lookup$find(
                     private$level,
                     private$location,
                     route$key,
-                    qualifiers,
                     absent_pending
                 )
                 if (!is.null(found) || !route$own) {
@@ -228,8 +224,8 @@ Slot <- R6Class(
             private$own(route$key)
         },
 
-        found = function(key, qualifiers) {
-            reference <- private$reference(key, qualifiers)
+        found = function(key) {
+            reference <- private$reference(key)
             if (is.null(reference)) {
                 private$missing(key)
             }
@@ -297,8 +293,8 @@ Columns <- R6Class(
         combine = NULL,
 
         fields = function(name) {
-            route <- slot_route(private$lookup, name, list())
-            if (route_asks(route, list())) {
+            route <- slot_route(private$lookup, name)
+            if (route_asks(route)) {
                 found <- route$lookup$find_all(
                     private$level,
                     private$location,
@@ -322,9 +318,8 @@ VENDOR <- "v"
 
 # The lookup a name asks, the key it asks for, and whether the level's own name
 # answers when the lookup does not: a plain name asks every set, then the own
-# name; a set's prefix that set alone; v: the own name alone, with no lookup and
-# no qualifiers.
-slot_route <- function(lookup, name, qualifiers) {
+# name; a set's prefix that set alone; v: the own name alone, with no lookup.
+slot_route <- function(lookup, name) {
     check_string(name, "key")
     colon <- regexpr(":", name, fixed = TRUE)
     if (colon < 0L) {
@@ -333,16 +328,6 @@ slot_route <- function(lookup, name, qualifiers) {
     prefix <- substr(name, 1L, colon - 1L)
     key <- substr(name, colon + 1L, nchar(name))
     if (prefix == VENDOR) {
-        if (length(qualifiers) > 0L) {
-            stop(
-                sprintf(
-                    "'%s' names the level's own field, %s",
-                    name,
-                    "which takes no qualifiers"
-                ),
-                call. = FALSE
-            )
-        }
         return(list(lookup = NULL, key = key, own = TRUE))
     }
     found <- lookup$sets[[prefix]]
@@ -360,14 +345,10 @@ slot_route <- function(lookup, name, qualifiers) {
     list(lookup = found, key = key, own = FALSE)
 }
 
-# Whether a routed name asks its lookup: a known key, qualifiers, or a set's
-# prefix, which the own name never answers.
-route_asks <- function(route, qualifiers) {
-    !is.null(route$lookup) &&
-        (route$key %in%
-            route$lookup$known ||
-            length(qualifiers) > 0L ||
-            !route$own)
+# Whether a routed name asks its lookup: a known key, or a set's prefix, which
+# the own name never answers.
+route_asks <- function(route) {
+    !is.null(route$lookup) && (route$key %in% route$lookup$known || !route$own)
 }
 
 # A field's name in its slot; table/column for a column of a varm table.
@@ -377,6 +358,15 @@ slot_name <- function(reference) {
     } else {
         paste0(reference$table, "/", reference$name)
     }
+}
+
+# A var or obs column of a level; a field apb2 left out for holding one value
+# gives that value on every row, as if the column were there.
+level_column <- function(frame, name, single) {
+    if (name %in% names(single)) {
+        return(rep(single[[name]] %||% NA, nrow(frame)))
+    }
+    frame[[name]]
 }
 
 columns_frame <- function(columns) {

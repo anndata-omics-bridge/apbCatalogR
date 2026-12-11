@@ -30,21 +30,13 @@ test_that("a request a pending producer would answer is unknown, with what to ru
             table = "fasta",
             prefix = NA_character_
         ),
-        key = "contaminant",
-        kind = "contaminant",
-        qualifiers = stats::setNames(character(0), character(0))
+        key = "contaminant"
     )
     pending <- list(list(
         entry = entry,
         reason = apbCatalogR:::pending_reason(producer)
     ))
-    request <- apbCatalogR:::field_request(
-        "protein",
-        "var",
-        "contaminant",
-        list(),
-        kind = "contaminant"
-    )
+    request <- apbCatalogR:::field_request("protein", "var", "contaminant")
     resolution <- apbCatalogR:::resolve_entries(
         list(),
         pending,
@@ -70,21 +62,13 @@ test_that("get's request reads a pending producer's field as absent", {
             table = "fasta",
             prefix = NA_character_
         ),
-        key = "contaminant",
-        kind = "contaminant",
-        qualifiers = stats::setNames(character(0), character(0))
+        key = "contaminant"
     )
     pending <- list(list(
         entry = entry,
         reason = apbCatalogR:::pending_reason(producer)
     ))
-    request <- apbCatalogR:::field_request(
-        "protein",
-        "var",
-        "contaminant",
-        list(),
-        kind = "contaminant"
-    )
+    request <- apbCatalogR:::field_request("protein", "var", "contaminant")
     level <- apbCatalogR:::ProducedLevel$new(
         "protein",
         "DIA-NN",

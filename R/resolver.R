@@ -1,71 +1,25 @@
 # Answer a request for a meaning from reviewed entries, without choosing
 # silently; apb_catalog.resolver.
 
-# A consumer's question: one level and location, the key asked, NULL to ask for
-# every key, the kind it stands for, NULL with no key, and the qualifier
-# values accepted (a named list of character vectors): the values the key fixes
-# and any further qualifiers. A request for a key answers with that key's
-# entries; an entry of another key only keeps it undecided. Qualifiers left out
-# accept any value; an entry that leaves a qualifier unknown is undecided unless
-# the request accepts "unknown" there.
-field_request <- function(level, location, key, qualifiers, kind = NULL) {
-    list(
-        level = level,
-        location = location,
-        key = key,
-        kind = kind,
-        qualifiers = qualifiers
-    )
+# A consumer's question: one level and location, and the key asked, NULL to ask
+# for every key. A request for a key answers with that key's entries.
+field_request <- function(level, location, key) {
+    list(level = level, location = location, key = key)
 }
 
-# Whether an entry answers the request apart from qualifiers it leaves unknown:
-# an entry of the key asked for, or of another key when it leaves unknown what
-# the request asks.
+# Whether an entry answers the request: an entry of the key asked for at its
+# location.
 request_admits <- function(request, entry) {
     selects <- is.na(request$location) ||
         entry$reference$location %in% READS[[request$location]]
-    keyed <- is.null(request$key) ||
-        identical(entry$key, request$key) ||
-        length(request_undecided(request, entry)) > 0L
-    selects && length(request_mismatched(request, entry)) == 0L && keyed
+    selects && (is.null(request$key) || identical(entry$key, request$key))
 }
 
-# What the request asks that an entry's kind or known values contradict.
-request_mismatched <- function(request, entry) {
-    kind <- !is.null(request$kind) && entry$kind != request$kind
-    c(
-        if (kind) "kind",
-        unlist(Filter(
-            function(name) {
-                entry$qualifiers[[name]] != UNKNOWN &&
-                    !(entry$qualifiers[[name]] %in% request$qualifiers[[name]])
-            },
-            names(request$qualifiers)
-        ))
-    )
-}
-
-# What the request asks that an entry leaves unknown: its qualifiers with the
-# value unknown. A kind is always known; a field whose meaning the reviewer
-# could not establish is not cataloged.
-request_undecided <- function(request, entry) {
-    unlist(Filter(
-        function(name) {
-            entry$qualifiers[[name]] == UNKNOWN &&
-                !(UNKNOWN %in% request$qualifiers[[name]])
-        },
-        names(request$qualifiers)
-    ))
-}
-
-new_candidate <- function(entry, undecided = character(0)) {
+new_candidate <- function(entry) {
     list(
         entry_id = entry$entry_id,
         reference = entry$reference,
-        key = entry$key,
-        kind = entry$kind,
-        qualifiers = entry$qualifiers,
-        undecided = undecided
+        key = entry$key
     )
 }
 
@@ -120,27 +74,18 @@ Resolution <- R6Class(
     )
 )
 
-# Resolve only when exactly one entry matches, none is undecided and none is
-# pending.
+# Resolve only when exactly one entry matches and none is pending.
 resolve_entries <- function(entries, pending, request, missing) {
-    compatible <- lapply(
+    matches <- lapply(
         Filter(function(entry) request_admits(request, entry), entries),
-        function(entry) {
-            new_candidate(entry, request_undecided(request, entry))
-        }
+        new_candidate
     )
     waiting <- Filter(
         function(found) request_admits(request, found$entry),
         pending
     )
-    decided <- vapply(
-        compatible,
-        function(candidate) length(candidate$undecided) == 0L,
-        logical(1)
-    )
-    matches <- compatible[decided]
     candidates <- c(
-        compatible,
+        matches,
         lapply(waiting, function(found) new_candidate(found$entry))
     )
     unresolved <- function(status, reasons) {
@@ -156,9 +101,6 @@ resolve_entries <- function(entries, pending, request, missing) {
     }
     if (length(waiting) > 0L) {
         return(unresolved("unknown", pending_reasons(waiting)))
-    }
-    if (!all(decided)) {
-        return(unresolved("unknown", undecided_reasons(compatible[!decided])))
     }
     if (length(matches) == 1L) {
         return(Resolution$new(
@@ -188,21 +130,6 @@ ambiguous_reason <- function(matches) {
 # Why pending entries leave a request unknown, each reason once.
 pending_reasons <- function(waiting) {
     unique(vapply(waiting, function(found) found$reason, character(1)))
-}
-
-# Why entries leave a request unknown: the qualifiers each leaves open.
-undecided_reasons <- function(undecided) {
-    vapply(
-        undecided,
-        function(candidate) {
-            sprintf(
-                "%s leaves %s unknown",
-                candidate$reference$name,
-                paste(candidate$undecided, collapse = ", ")
-            )
-        },
-        character(1)
-    )
 }
 
 # How a level is bound to its set. Each view answers resolve(request) and

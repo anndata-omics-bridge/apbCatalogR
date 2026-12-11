@@ -103,7 +103,7 @@ frame_records <- function(frame) {
 # a producer that has not run, still signals.
 name_of <- function(slot, request) {
     tryCatch(
-        do.call(slot$name, slot_arguments(request)),
+        slot$name(request$key),
         error = function(condition) {
             if (inherits(condition, "UnresolvedField")) {
                 stop(condition)
@@ -173,10 +173,6 @@ recorded_opening <- function(case) {
 # The slot one request reads: a level's layers, var or obs.
 slot_of <- function(catalog, request) {
     catalog$levels[[request$level]][[request$location]]
-}
-
-slot_arguments <- function(request) {
-    c(list(request$key), request$qualifiers)
 }
 
 keys_outcome <- function(catalog, case) {

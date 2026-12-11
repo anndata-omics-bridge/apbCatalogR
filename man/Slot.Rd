@@ -10,9 +10,9 @@ object.
 \description{
 \code{[[} reads a key, else the level's own name; \verb{$keys()} lists the catalog's
 keys only. \verb{$get()} returns \code{NULL} where \code{[[} signals an error, \verb{$name()} the
-field's name; both take the qualifiers a key leaves open. A set's prefix,
-\code{"c:q_value"}, asks that set alone and never the level's own name;
-\code{"v:q_value"} asks the level's own name alone. The design follows the Python
+field's name. A set's prefix, \code{"c:q_value"}, asks that set alone and never
+the level's own name; \code{"v:q_value"} asks the level's own name alone. The
+design follows the Python
 package \href{https://cf-xarray.readthedocs.io}{cf_xarray}, whose accessor finds a
 variable by its CF-convention standard name before its own name.
 }
@@ -54,18 +54,17 @@ variable by its CF-convention standard name before its own name.
 \if{html}{\out{<a id="method-Slot-get"></a>}}
 \if{latex}{\out{\hypertarget{method-Slot-get}{}}}
 \subsection{\code{Slot$get()}}{
-  The field a key names, narrowed by further qualifiers,
-else the level's own field of that name.
+  The field a key names, else the level's own field of
+that name.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Slot$get(key, ...)}
+    \preformatted{Slot$get(key)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{key}}{A key, or the level's own name.}
-      \item{\code{...}}{Further qualifiers by name, such as \code{unit = "minute"}.}
     }
     \if{html}{\out{</div>}}
   }
@@ -85,14 +84,13 @@ says what to run.
 name is neither a key the level answers nor one of its own names.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Slot$name(key, ...)}
+    \preformatted{Slot$name(key)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{key}}{A key, or the level's own name.}
-      \item{\code{...}}{Further qualifiers by name, such as \code{unit = "minute"}.}
     }
     \if{html}{\out{</div>}}
   }

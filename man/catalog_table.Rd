@@ -16,9 +16,8 @@ quantification software, an app or \verb{annotation:<convention>}), \code{versio
 applies to every version), \code{software_version_pattern} (\code{NA} for an entry
 of every software version), \code{level}, \code{slot} (\code{layers}, \code{var}, \code{obs} or
 \code{varm}), \code{table} (the \code{varm} table, else \code{NA}), \code{name} (the field's name;
-\verb{prefix:<prefix>} for a field found by column-name prefix), \code{key}, \code{kind},
-one \verb{qualifier.<name>} column per other qualifier, \code{requirement} and
-\code{entry_id}.
+\verb{prefix:<prefix>} for a field found by column-name prefix), \code{key},
+\code{requirement} and \code{entry_id}.
 }
 \description{
 The whole catalog, every set of the bundle, or one set: one row per entry

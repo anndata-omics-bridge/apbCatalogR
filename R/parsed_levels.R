@@ -458,15 +458,32 @@ level_rule_version <- function(level) {
     }
 }
 
-# The address keys of the fields a level holds.
+# The address keys of the fields a level holds; a var or obs field apb2 left
+# out for holding one value is held, since lookups answer that value.
 level_retained <- function(level) {
+    single <- level_single_valued(level)
     c(
         address_key("layers", NA, level_layer_names(level)),
-        address_key("var", NA, colnames(level$var)),
-        address_key("obs", NA, colnames(level$obs)),
+        address_key("var", NA, c(colnames(level$var), names(single$var))),
+        address_key("obs", NA, c(colnames(level$obs), names(single$obs))),
         unlist(lapply(names(level$varm), function(table) {
             address_key("varm", table, colnames(level$varm[[table]]))
         }))
+    )
+}
+
+# The one value of each var and obs field apb2 left out of the level because
+# every row held it, by location and name. A left-out layer is not listed: a
+# constant matrix would fill its missing cells.
+level_single_valued <- function(level) {
+    single <- level_apb(level)$parse$result$uninformative_fields$single_valued
+    locations <- c("var", "obs")
+    setNames(
+        lapply(locations, function(location) {
+            fields <- Filter(is.list, single[[location]])
+            lapply(fields, function(field) field$value)
+        }),
+        locations
     )
 }
 

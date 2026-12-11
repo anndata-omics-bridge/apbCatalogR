@@ -13,11 +13,10 @@ rule_coverage(set_name)
 A data frame with columns \code{software} (the quantification software of
 the rule), \code{version} (the label), \code{software_version_pattern}, \code{level},
 \code{slot}, \code{table} (the \code{varm} table, else \code{NA}), \code{name} (the field's name,
-\code{NA} when unsupported), \code{key}, \code{kind}, one \verb{qualifier.<name>} column per
-other qualifier of the set, as in \code{\link[=catalog_table]{catalog_table()}}, \code{producer} (the app,
-\code{NA} for the quantification software's fields), \code{requirement}, \code{needs}
-(what to run before the field exists) and \code{verdict} (\code{NA} for a set
-without requirements).
+\code{NA} when unsupported), \code{key}, \code{producer} (the app, \code{NA} for the
+quantification software's fields), \code{requirement}, \code{needs} (what to run
+before the field exists) and \code{verdict} (\code{NA} for a set without
+requirements).
 }
 \description{
 One row per cataloged or required field of each rule level the set reviews;

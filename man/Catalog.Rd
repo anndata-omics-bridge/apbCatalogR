@@ -12,10 +12,9 @@ pattern admits the version give the levels; the set's entries for that
 pattern give each level's fields. \code{levels} have the slots of a
 \link{DataCatalog}'s levels, holding names: a slot answers one of the set's keys,
 such as \code{"intensity_norm_settings"}, with the field's name, and its \verb{$get()}
-takes further qualifiers, such as \code{unit}. Lookups that several fields answer,
-or that an unreviewed level cannot, signal \code{UnresolvedField}. \code{enforce}
-checks the set's requirements against the rule's levels once, when the
-catalog opens.
+returns the name or \code{NULL}. Lookups that several fields answer, or that an
+unreviewed level cannot, signal \code{UnresolvedField}. \code{enforce} checks the
+set's requirements against the rule's levels once, when the catalog opens.
 }
 \examples{
 catalog <- Catalog$new("DIA-NN", "2.2.0", "abundance_alpha")
