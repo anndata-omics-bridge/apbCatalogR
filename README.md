@@ -33,7 +33,8 @@ Columns keep the vendor's names: the posterior error probability is `PEP` in Max
 | --- | --- |
 | `abundance_alpha` | Intensities, and whether the software normalizes them across runs |
 | `confidence_alpha` | PEP and q-values per run and per feature |
-| `proteobench_entrapment_alpha` | Precursor q-values for ProteoBench's entrapment scoring |
+| `proteobench` | What ProteoBench scoring reads: entrapment q-values, and species, contaminants, decoys and proteins |
+| `alphapepttools` | The AlphaPeptTools export's precursor fields under alphabase's column names |
 | `apb_alpha` | Fields `apb2 convert` writes for every vendor: ProForma identifiers, decoy and contaminant flags |
 | `obs_annotation_alpha` | Each run's group and subject, from an SDRF or a prolfquapp table |
 | `fasta_peptides_alpha` | apb-fasta's peptide verification, once `apb-fasta verify-peptides` has run |
