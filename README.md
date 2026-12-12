@@ -8,7 +8,7 @@ apb-catalog's API in R: look up the fields of an [APB](https://github.com/anndat
 
 Documentation: [anndata-omics-bridge.github.io/apbCatalogR](https://anndata-omics-bridge.github.io/apbCatalogR/), with the [vignette](https://anndata-omics-bridge.github.io/apbCatalogR/vignettes/apbCatalogR.html) as the walkthrough.
 
-Catalog viewer: [fgcz-ms.uzh.ch/public/apb-catalog](https://fgcz-ms.uzh.ch/public/apb-catalog/), every set with its entries, requirements and coverage, in the browser.
+Catalog viewer: [apps-dev.bfabric.org/proteobridge/apb-catalog](https://apps-dev.bfabric.org/proteobridge/apb-catalog/), every set with its entries, requirements and coverage, in the browser.
 
 Contributing: the sets can be extended to suit your application, and you are welcome to create your own; see [Contributing](https://anndata-omics-bridge.github.io/apb-catalog/contributing/).
 
