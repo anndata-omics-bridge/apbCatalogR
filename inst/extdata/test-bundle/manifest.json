@@ -1,7 +1,7 @@
 {
   "bundle_format": 6,
-  "version": "0.1.8",
-  "apb_catalog_version": "0.1.8",
+  "version": "0.1.9",
+  "apb_catalog_version": "0.1.9",
   "apb2_version": "0.1.4",
   "sets": [
     "abundance_alpha",
