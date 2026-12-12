@@ -76,7 +76,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-44f7b187718e43abfea0560aa82c1a71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../site_libs/bootstrap/bootstrap-703f0c1e83e2d7f28b306e3cb49cfc90.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
   "collapse-after": 3,
@@ -297,42 +297,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span></span>
 <span><span class="fu"><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/sets.html">sets</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                            set prefix
-1               abundance_alpha      a
-2              confidence_alpha      c
-3  proteobench_entrapment_alpha    pbe
-4       proteobench_fasta_alpha    pbf
-5      proteobench_vendor_alpha    pbv
-6                     apb_alpha    apb
-7          obs_annotation_alpha  annot
-8          fasta_peptides_alpha   fpep
-9          fasta_proteins_alpha  fprot
-10         chromatography_alpha     rt
-11               identity_alpha     id
+<pre><code>                    set prefix
+1       abundance_alpha      a
+2      confidence_alpha      c
+3           proteobench     pb
+4        alphapepttools    apt
+5             apb_alpha    apb
+6  obs_annotation_alpha  annot
+7  fasta_peptides_alpha   fpep
+8  fasta_proteins_alpha  fprot
+9  chromatography_alpha     rt
+10       identity_alpha     id
                                                                                                                                         purpose
 1                                    What each layer an APB2 rule marks abundance measures, and whether the software normalizes it across runs.
 2                        How likely each identification, or the signal quantified for it, is correct: PEP and q-values per run and per feature.
-3                                    The precursor q-values ProteoBench's entrapment scoring ranks by, each key in each location its own score.
-4                           Species, contaminants, decoys and proteins for ProteoBench scoring from the FASTA proteins containing each peptide.
-5               Species, contaminants, decoys and proteins for ProteoBench scoring as the vendor reports them, as original ProteoBench decides.
-6       The fields apb2 convert writes for every vendor, asked for by kind: ProForma identifiers, decoy and contaminant flags and role columns.
-7                                                                           Each run's group and subject, whichever sample table supplied them.
-8                                    apb-fasta's peptide verification, asked for by kind, once apb-fasta verify-peptides has run on the result.
-9                                    apb-fasta's protein annotation, asked for by kind, once apb-fasta merge-annotations has run on the result.
-10                                            Retention times, elution-peak bounds and peak widths, with the unit the software reports them in.
-11 Each feature's vendor sequence, modifications and charge, so an export or a comparison reads the vendor's value instead of parsing ProForma.
+3   What ProteoBench scoring reads, in its terms: entrapment q-values, and species, contaminants, decoys and proteins for both protein sources.
+4                                   The AlphaPeptTools export's columns under alphabase's names, so alphapepttools reads them with var_columns.
+5       The fields apb2 convert writes for every vendor, asked for by kind: ProForma identifiers, decoy and contaminant flags and role columns.
+6                                                                           Each run's group and subject, whichever sample table supplied them.
+7                                    apb-fasta's peptide verification, asked for by kind, once apb-fasta verify-peptides has run on the result.
+8                                    apb-fasta's protein annotation, asked for by kind, once apb-fasta merge-annotations has run on the result.
+9                                             Retention times, elution-peak bounds and peak widths, with the unit the software reports them in.
+10 Each feature's vendor sequence, modifications and charge, so an export or a comparison reads the vendor's value instead of parsing ProForma.
         used_by has_requirements entries
 1  apb-prot....             TRUE      45
 2  apb-aggr....            FALSE      26
-3  apb-prot....            FALSE       7
-4  apb-prot....            FALSE      17
-5  apb-prot....            FALSE      42
-6  apb-expo....             TRUE     174
-7  apb-expo....            FALSE       7
-8  apb-expo....            FALSE      28
-9  apb-expo....            FALSE       8
-10 apb-expo....            FALSE      58
-11 apb-expo....             TRUE      62</code></pre>
+3  apb-prot....            FALSE      55
+4  apb-expo....            FALSE     140
+5  apb-expo....             TRUE     174
+6  apb-expo....            FALSE       7
+7  apb-expo....            FALSE      28
+8  apb-expo....            FALSE       8
+9  apb-expo....            FALSE      58
+10 apb-expo....             TRUE      62</code></pre>
 </div>
 </div>
 
