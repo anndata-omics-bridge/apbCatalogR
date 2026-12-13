@@ -13,7 +13,8 @@
     "fasta_peptides_alpha",
     "fasta_proteins_alpha",
     "chromatography_alpha",
-    "identity_alpha"
+    "identity_alpha",
+    "evidence_alpha"
   ],
   "files": [
     "cases/catalog.json",

@@ -6,12 +6,12 @@ Each folder's `manifest.json` records the apb-catalog version, the apb2 version 
 
 ## bundle/
 
-What the package looks keys up in (164 KB). It holds the catalog tables of apb-catalog as CSV files in `data/`, with columns described in `data/schema.sql`, the SQLite schema apb-catalog checks them with:
+What the package looks keys up in. It holds the catalog tables of apb-catalog as CSV files in `data/`, with columns described in `data/schema.sql`, the SQLite schema apb-catalog checks them with:
 
 - `sets.csv`: one row per set, its prefix, purpose and users, and the app that writes fields of the set, if any
-- `keys.csv`: the keys each set defines, what each means and its controlled-vocabulary accessions
+- `keys.csv`: the keys each set defines, what each means, its controlled-vocabulary accessions and an optional consumer reference
 - `key_locations.csv`: where each key may appear, and how strongly the set's consumers need it there
-- `fields.csv`: where each key's field lives in an APB result, per quantification tool and version, app or annotation convention
+- `fields.csv`: where each key's field lives in an APB result, per quantification tool and version, app or annotation convention, with an optional mapping note
 - `versions.csv`: the software versions apb2 has a parsing rule for
 
 ## test-bundle/
