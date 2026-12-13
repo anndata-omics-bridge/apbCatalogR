@@ -366,7 +366,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="co">#&gt; 7  fasta_peptides_alpha             TRUE      28</span></span>
 <span><span class="co">#&gt; 8  fasta_proteins_alpha             TRUE       8</span></span>
 <span><span class="co">#&gt; 9  chromatography_alpha             TRUE      58</span></span>
-<span><span class="co">#&gt; 10       identity_alpha             TRUE      62</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co">#&gt; 10       identity_alpha             TRUE      62</span></span>
+<span><span class="co">#&gt; 11       evidence_alpha             TRUE       1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/catalog_table.html">catalog_table()</a></code> lists the entries of a set, one row per field and software version pattern:</p>
 <div class="cell">
@@ -518,7 +519,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="co">#&gt; 7  fasta_peptides_alpha   fpep</span></span>
 <span><span class="co">#&gt; 8  fasta_proteins_alpha  fprot</span></span>
 <span><span class="co">#&gt; 9  chromatography_alpha     rt</span></span>
-<span><span class="co">#&gt; 10       identity_alpha     id</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co">#&gt; 10       identity_alpha     id</span></span>
+<span><span class="co">#&gt; 11       evidence_alpha     ev</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>MaxQuant reports no q-value on this level, so <code>$get()</code> gives <code>NULL</code>, where <code>[[</code> signals an error; <code>$name()</code> names the field a key reads:</p>
 <div class="cell">
@@ -595,7 +597,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">DataCatalog</span><span class="op">$</span><span class="fu">answering_sets</span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "abundance_alpha"      "confidence_alpha"     "proteobench"         </span></span>
 <span><span class="co">#&gt; [4] "alphapepttools"       "apb_alpha"            "chromatography_alpha"</span></span>
-<span><span class="co">#&gt; [7] "identity_alpha"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co">#&gt; [7] "identity_alpha"       "evidence_alpha"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="requirements" class="level1"><h1>Requirements</h1>
 <p>A set may require or recommend fields. <code>enforce</code> checks them once, when the catalog opens: <code>"required"</code> signals one <code>MissingRequiredField</code> listing every missing required field and warns about missing recommended ones; <code>"recommended"</code> signals for both. MaxQuant’s peptidoform level lacks a recommended field of <code>apb_alpha</code>:</p>

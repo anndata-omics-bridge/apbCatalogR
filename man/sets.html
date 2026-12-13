@@ -308,6 +308,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 8  fasta_proteins_alpha  fprot
 9  chromatography_alpha     rt
 10       identity_alpha     id
+11       evidence_alpha     ev
                                                                                                                                         purpose
 1                                    What each layer an APB2 rule marks abundance measures, and whether the software normalizes it across runs.
 2                        How likely each identification, or the signal quantified for it, is correct: PEP and q-values per run and per feature.
@@ -319,6 +320,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 8                                    apb-fasta's protein annotation, asked for by kind, once apb-fasta merge-annotations has run on the result.
 9                                             Retention times, elution-peak bounds and peak widths, with the unit the software reports them in.
 10 Each feature's vendor sequence, modifications and charge, so an export or a comparison reads the vendor's value instead of parsing ProForma.
+11                                                                  How many peptides each protein group rests on, as the software counts them.
         used_by has_requirements entries
 1  apb-prot....             TRUE      45
 2  apb-aggr....             TRUE      26
@@ -329,7 +331,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 7  apb-expo....             TRUE      28
 8  apb-expo....             TRUE       8
 9  apb-expo....             TRUE      58
-10 apb-expo....             TRUE      62</code></pre>
+10 apb-expo....             TRUE      62
+11 apb-expo....             TRUE       1</code></pre>
 </div>
 </div>
 
