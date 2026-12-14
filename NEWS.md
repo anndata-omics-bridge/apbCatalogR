@@ -1,3 +1,7 @@
+# apbCatalogR 0.99.6
+
+* The shipped bundle and test bundle are apb-catalog 0.1.10's: `fasta_peptides_alpha` has the key `is_proteotypic`, apb-fasta's flag that a peptide matches exactly one protein of the FASTA, on the peptide and peptidoform_ion levels; the rule `pb_custom_entrapment` is listed among the software versions.
+
 # apbCatalogR 0.99.5
 
 * A var or obs field apb2 left out of a level because every row held one value answers that value on every row, from the level's result record, under its key and its own name; `fields()` lists it as present with that `constant`. A left-out layer stays absent. As apb-catalog's Python lookups.
