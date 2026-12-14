@@ -341,7 +341,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://anndata-omics-bridge.github.io/apbCatalogR/">apbCatalogR</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/catalog_version.html">catalog_version</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $version</span></span>
-<span><span class="co">#&gt; [1] "0.1.9"</span></span>
+<span><span class="co">#&gt; [1] "0.1.10"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $origin</span></span>
 <span><span class="co">#&gt; [1] "shipped"</span></span>
@@ -350,7 +350,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="co">#&gt; [1] "/home/runner/work/_temp/Library/apbCatalogR/extdata/bundle"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $apb2_version</span></span>
-<span><span class="co">#&gt; [1] "0.1.4"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co">#&gt; [1] "0.1.5"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="sets" class="level1"><h1>Sets</h1>
 <p>Each set serves one kind of consumer, and each holds the fields one producer writes: <code>apb_alpha</code> what <code>apb2 convert</code> writes, <code>fasta_peptides_alpha</code> what <code>apb-fasta verify-peptides</code> adds, <code>fasta_proteins_alpha</code> what <code>apb-fasta merge-annotations</code> adds, and <code>obs_annotation_alpha</code> the sample annotation <code>apb2 annotate</code> attaches:</p>
@@ -358,15 +358,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/sets.html">sets</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"set"</span>, <span class="st">"has_requirements"</span>, <span class="st">"entries"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                     set has_requirements entries</span></span>
 <span><span class="co">#&gt; 1       abundance_alpha             TRUE      45</span></span>
-<span><span class="co">#&gt; 2      confidence_alpha             TRUE      26</span></span>
-<span><span class="co">#&gt; 3           proteobench             TRUE      55</span></span>
-<span><span class="co">#&gt; 4        alphapepttools             TRUE     140</span></span>
-<span><span class="co">#&gt; 5             apb_alpha             TRUE     174</span></span>
+<span><span class="co">#&gt; 2      confidence_alpha             TRUE      27</span></span>
+<span><span class="co">#&gt; 3           proteobench             TRUE      56</span></span>
+<span><span class="co">#&gt; 4        alphapepttools             TRUE     144</span></span>
+<span><span class="co">#&gt; 5             apb_alpha             TRUE     179</span></span>
 <span><span class="co">#&gt; 6  obs_annotation_alpha             TRUE       7</span></span>
-<span><span class="co">#&gt; 7  fasta_peptides_alpha             TRUE      28</span></span>
+<span><span class="co">#&gt; 7  fasta_peptides_alpha             TRUE      30</span></span>
 <span><span class="co">#&gt; 8  fasta_proteins_alpha             TRUE       8</span></span>
 <span><span class="co">#&gt; 9  chromatography_alpha             TRUE      58</span></span>
-<span><span class="co">#&gt; 10       identity_alpha             TRUE      62</span></span>
+<span><span class="co">#&gt; 10       identity_alpha             TRUE      64</span></span>
 <span><span class="co">#&gt; 11       evidence_alpha             TRUE       1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/catalog_table.html">catalog_table()</a></code> lists the entries of a set, one row per field and software version pattern:</p>
@@ -375,18 +375,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"software_version_pattern"</span>, <span class="st">"level"</span>, <span class="st">"name"</span>, <span class="st">"key"</span><span class="op">)</span></span>
 <span><span class="va">entries</span><span class="op">[</span><span class="va">entries</span><span class="op">$</span><span class="va">source</span> <span class="op">==</span> <span class="st">"Spectronaut"</span>, <span class="va">columns</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    software_version_pattern           level               name             key</span></span>
-<span><span class="co">#&gt; 29            ^(19|20)\\..* peptidoform_ion             EG_PEP             pep</span></span>
-<span><span class="co">#&gt; 30                 ^15\\..* peptidoform_ion             EG_PEP             pep</span></span>
-<span><span class="co">#&gt; 31                 ^21\\..* peptidoform_ion             EG_PEP             pep</span></span>
-<span><span class="co">#&gt; 32            ^(19|20)\\..* peptidoform_ion          EG_Qvalue         q_value</span></span>
-<span><span class="co">#&gt; 33                 ^15\\..* peptidoform_ion          EG_Qvalue         q_value</span></span>
-<span><span class="co">#&gt; 34                 ^21\\..* peptidoform_ion          EG_Qvalue         q_value</span></span>
-<span><span class="co">#&gt; 35            ^(19|20)\\..*         protein PG_QValue_Run_Wise         q_value</span></span>
-<span><span class="co">#&gt; 36                 ^21\\..*         protein PG_QValue_Run_Wise         q_value</span></span>
-<span><span class="co">#&gt; 37            ^(19|20)\\..*         protein          PG_Qvalue         q_value</span></span>
-<span><span class="co">#&gt; 38                 ^21\\..*         protein          PG_Qvalue         q_value</span></span>
-<span><span class="co">#&gt; 39                 ^21\\..*         protein   PG_LibraryQvalue library_q_value</span></span>
-<span><span class="co">#&gt; 40                 ^21\\..* peptidoform_ion   EG_LibraryQvalue library_q_value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="co">#&gt; 30            ^(19|20)\\..* peptidoform_ion             EG_PEP             pep</span></span>
+<span><span class="co">#&gt; 31                 ^15\\..* peptidoform_ion             EG_PEP             pep</span></span>
+<span><span class="co">#&gt; 32                 ^21\\..* peptidoform_ion             EG_PEP             pep</span></span>
+<span><span class="co">#&gt; 33            ^(19|20)\\..* peptidoform_ion          EG_Qvalue         q_value</span></span>
+<span><span class="co">#&gt; 34                 ^15\\..* peptidoform_ion          EG_Qvalue         q_value</span></span>
+<span><span class="co">#&gt; 35                 ^21\\..* peptidoform_ion          EG_Qvalue         q_value</span></span>
+<span><span class="co">#&gt; 36            ^(19|20)\\..*         protein PG_QValue_Run_Wise         q_value</span></span>
+<span><span class="co">#&gt; 37                 ^21\\..*         protein PG_QValue_Run_Wise         q_value</span></span>
+<span><span class="co">#&gt; 38            ^(19|20)\\..*         protein          PG_Qvalue         q_value</span></span>
+<span><span class="co">#&gt; 39                 ^21\\..*         protein          PG_Qvalue         q_value</span></span>
+<span><span class="co">#&gt; 40                 ^21\\..*         protein   PG_LibraryQvalue library_q_value</span></span>
+<span><span class="co">#&gt; 41                 ^21\\..* peptidoform_ion   EG_LibraryQvalue library_q_value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section><section id="which-column-a-software-version-reports" class="level1"><h1>Which column a software version reports</h1>
 <p><code>Catalog</code> answers from the catalog alone, without data. Its <code>levels</code> are the levels apb2 converts for that software version, each with the slots <code>layers</code>, <code>var</code> and <code>obs</code>, holding field names:</p>
@@ -652,7 +652,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt; [1] apbCatalogR_0.99.5</span></span>
+<span><span class="co">#&gt; [1] apbCatalogR_0.99.6</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] vctrs_0.7.4       cli_3.6.6         knitr_1.52        rlang_1.3.0      </span></span>
