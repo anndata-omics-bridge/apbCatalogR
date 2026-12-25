@@ -137,6 +137,10 @@ read_parsed_levels <- function(path) {
     if (grepl("\\.duckdb$", path)) {
         return(read_duckdb_levels(path))
     }
+    manifest_levels(parquet_manifest(path), path, read_table)
+}
+
+parquet_manifest <- function(path) {
     manifest_path <- file.path(path, "manifest.json")
     if (!file.exists(manifest_path)) {
         stop(
@@ -161,7 +165,7 @@ read_parsed_levels <- function(path) {
             call. = FALSE
         )
     }
-    manifest_levels(manifest, path, read_table)
+    manifest
 }
 
 # The result a Parquet or DuckDB manifest describes; read(directory, entry)
