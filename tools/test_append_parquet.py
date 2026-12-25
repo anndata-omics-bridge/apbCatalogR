@@ -17,11 +17,12 @@ with TemporaryDirectory() as tmp:
             utils::untar("inst/extdata/test-bundle/results.tar.gz", exdir = dir)
             path <- file.path(dir, "edge-prolfquapp.parquet")
             x <- read_parsed_levels(path)$levels[[1]]$X
-            append_parquet(path, "peptidoform_ion", list(fit = x + 1))
+            ion <- list(layers = list(fit = x + 1))
             p <- matrix(c(1, NA, 3, 4), 2, dimnames = list(rownames(x), c("P", "Q")))
             stats <- data.frame(p = c(0.05, NA), row.names = colnames(p))
-            append_parquet(path, "protein", list(agg = p), list(fit = stats),
-                           var = data.frame(protein_assignment = colnames(p)))
+            protein <- list(layers = list(agg = p), varm = list(fit = stats),
+                            var = data.frame(protein_assignment = colnames(p)))
+            append_parquet(path, list(peptidoform_ion = ion, protein = protein))
             """,
             tmp,
         ],

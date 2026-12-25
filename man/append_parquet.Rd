@@ -4,21 +4,23 @@
 \alias{append_parquet}
 \title{Add measurements or feature tables to an APB Parquet result}
 \usage{
-append_parquet(path, level, layers = list(), varm = list(), var = NULL)
+append_parquet(path, additions)
 }
 \arguments{
 \item{path}{An APB Parquet directory, as for \code{\link[=read_parsed_levels]{read_parsed_levels()}}.}
 
-\item{level}{The name of an existing level or a new level to create.}
-
-\item{layers}{Named list of numeric matrices with observation and feature
-names in the order of the level. The first is primary for a new level.}
-
-\item{varm}{Named list of data frames with feature names as row names
-in the order of the level. Columns can hold numbers, text or logicals.}
-
-\item{var}{For a new level, a data frame with its unique feature key in
-the first column. Observations are copied from the first level.}
+\item{additions}{A list named by level. Each entry supplies one or more
+of the following components. All levels are published together.
+\itemize{
+\item \code{layers} is a named list of numeric matrices with observation and
+feature names in the order of the level. The first is primary for
+a new level.
+\item \code{varm} is a named list of data frames with feature names as row
+names in order. Columns can hold numbers, text or logicals.
+\item \code{var} is required only for a new level. Supply a data frame with
+its unique feature key in the first column. Observations are copied
+from the first level.
+}}
 }
 \value{
 The result path, invisibly.
@@ -36,6 +38,7 @@ archive <- system.file(
 utils::untar(archive, exdir = results)
 path <- file.path(results, "edge-two-levels.parquet")
 x <- read_parsed_levels(path)$levels$protein$X
-append_parquet(path, "protein", layers = list(logged = log1p(x)))
+addition <- list(layers = list(logged = log1p(x)))
+append_parquet(path, list(protein = addition))
 read_parsed_levels(path)$levels$protein$layers$logged
 }

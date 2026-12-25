@@ -20,7 +20,8 @@ test_that("extra measurements and statistics leave the input intact", {
     )
     files <- list.files(path, recursive = TRUE, full.names = TRUE)
     hashes <- tools::md5sum(files[basename(files) != "manifest.json"])
-    append_parquet(path, "peptidoform_ion", list(fit = values), list(a = stats))
+    add <- list(layers = list(fit = values), varm = list(a = stats))
+    append_parquet(path, list(peptidoform_ion = add))
     after <- read_parsed_levels(path)
     extended <- after$levels$peptidoform_ion
     expect_identical(tools::md5sum(names(hashes)), hashes)
@@ -41,9 +42,11 @@ test_that("a new level shares observations and takes further tables", {
     var <- data.frame(protein_assignment = c("P1", "P2"))
     x <- ion$X[, 1:2]
     colnames(x) <- var$protein_assignment
-    append_parquet(path, "protein", list(aggregated = x), var = var)
+    add <- list(layers = list(aggregated = x), var = var)
+    append_parquet(path, list(protein = add))
     scores <- data.frame(p = c(0.01, NA), row.names = colnames(x))
-    append_parquet(path, "protein", list(second = x + 1), list(fit = scores))
+    more <- list(layers = list(second = x + 1), varm = list(fit = scores))
+    append_parquet(path, list(protein = more))
     protein <- read_parsed_levels(path)$levels$protein
     expect_identical(protein$obs, ion$obs)
     expect_identical(protein$var$protein_assignment, var$protein_assignment)
@@ -61,16 +64,39 @@ test_that("invalid additions never replace or partially add tables", {
         tools::md5sum(list.files(path, recursive = TRUE, full.names = TRUE))
     }
     before <- snapshot()
-    expect_error(append_parquet(path, level, list(fit = x[2:1, ])), "axes")
-    expect_error(append_parquet(path, level, list(fit = x[, 3:1])), "axes")
-    expect_error(append_parquet(path, level, list(x)), "names")
-    expect_error(append_parquet(path, level, list("../x" = x)), "names")
-    expect_error(append_parquet(path, level, list(PEP = x)), "exists")
-    expect_error(append_parquet(path, "protein", list(fit = x)), "var")
+    add <- function(layers, varm = list()) {
+        change <- list(layers = layers, varm = varm)
+        append_parquet(path, list(peptidoform_ion = change))
+    }
+    expect_error(add(list(fit = x[2:1, ])), "axes")
+    expect_error(add(list(fit = x[, 3:1])), "axes")
+    expect_error(add(list(x)), "names")
+    expect_error(add(list("../x" = x)), "names")
+    expect_error(add(list(PEP = x)), "exists")
+    new <- list(protein = list(layers = list(fit = x)))
+    expect_error(append_parquet(path, new), "var")
     bad <- data.frame(p = 1:3, row.names = rev(colnames(x)))
     expect_error(
-        append_parquet(path, level, list(fit = x), list(a = bad)),
+        add(list(fit = x), list(a = bad)),
         "varm"
     )
     expect_identical(snapshot(), before)
+})
+
+test_that("failure on the second level leaves neither addition", {
+    path <- local_result()
+    x <- read_parsed_levels(path)$levels[[1]]$X
+    manifest <- file.path(path, "manifest.json")
+    before <- tools::md5sum(manifest)
+    first <- list(layers = list(normalized = x))
+    second <- list(layers = list(agg = x), var = data.frame(id = "P"))
+    expect_error(
+        append_parquet(path, list(peptidoform_ion = first, protein = second)),
+        "axes"
+    )
+    expect_identical(tools::md5sum(manifest), before)
+    expect_false(any(grepl(
+        "normalized.parquet",
+        list.files(path, recursive = TRUE)
+    )))
 })

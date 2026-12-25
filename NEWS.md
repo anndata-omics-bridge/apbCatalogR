@@ -1,6 +1,6 @@
 # apbCatalogR 0.99.6
 
-* `append_parquet()` adds quantitative layers, feature tables and new levels to an APB Parquet result while preserving the existing tables.
+* `append_parquet()` adds quantitative layers, feature tables and new levels to an APB Parquet result while preserving the existing tables. All additions across levels appear together.
 
 * The shipped bundle and test bundle are apb-catalog 0.1.10's: `fasta_peptides_alpha` has the key `is_proteotypic`, apb-fasta's flag that a peptide matches exactly one protein of the FASTA, on the peptide and peptidoform_ion levels; the rule `pb_custom_entrapment` is listed among the software versions.
 

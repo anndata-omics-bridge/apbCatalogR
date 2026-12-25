@@ -4,13 +4,16 @@
 #' caller must serialize writes to a result. Requires the arrow package.
 #'
 #' @param path An APB Parquet directory, as for [read_parsed_levels()].
-#' @param level The name of an existing level or a new level to create.
-#' @param layers Named list of numeric matrices with observation and feature
-#'   names in the order of the level. The first is primary for a new level.
-#' @param varm Named list of data frames with feature names as row names
-#'   in the order of the level. Columns can hold numbers, text or logicals.
-#' @param var For a new level, a data frame with its unique feature key in
-#'   the first column. Observations are copied from the first level.
+#' @param additions A list named by level. Each entry supplies one or more
+#'   of the following components. All levels are published together.
+#'   * `layers` is a named list of numeric matrices with observation and
+#'     feature names in the order of the level. The first is primary for
+#'     a new level.
+#'   * `varm` is a named list of data frames with feature names as row
+#'     names in order. Columns can hold numbers, text or logicals.
+#'   * `var` is required only for a new level. Supply a data frame with
+#'     its unique feature key in the first column. Observations are copied
+#'     from the first level.
 #' @return The result path, invisibly.
 #' @export
 #' @examples
@@ -22,18 +25,36 @@
 #' utils::untar(archive, exdir = results)
 #' path <- file.path(results, "edge-two-levels.parquet")
 #' x <- read_parsed_levels(path)$levels$protein$X
-#' append_parquet(path, "protein", layers = list(logged = log1p(x)))
+#' addition <- list(layers = list(logged = log1p(x)))
+#' append_parquet(path, list(protein = addition))
 #' read_parsed_levels(path)$levels$protein$layers$logged
-append_parquet <- function(
-    path,
-    level,
-    layers = list(),
-    varm = list(),
-    var = NULL
-) {
+append_parquet <- function(path, additions) {
     check_path(path)
-    check_string(level, "level")
     manifest <- parquet_manifest(path)
+    if (!length(additions)) {
+        stop("Supply a named list of additions")
+    }
+    check_table_names(additions, list())
+    staged <- tempfile(tmpdir = path)
+    dir.create(staged)
+    on.exit(unlink(staged, recursive = TRUE))
+    for (level in names(additions)) {
+        manifest <- stage_level(
+            path,
+            staged,
+            manifest,
+            level,
+            additions[[level]]
+        )
+    }
+    publish_tables(path, file.path(path, "levels"), staged, manifest)
+    invisible(path)
+}
+
+stage_level <- function(path, root, manifest, level, addition) {
+    layers <- addition[["layers"]] %||% list()
+    varm <- addition[["varm"]] %||% list()
+    var <- addition[["var"]]
     entry <- manifest$levels[[level]]
     if (length(layers) + length(varm) == 0L) {
         stop("Supply layers or varm tables")
@@ -50,9 +71,8 @@ append_parquet <- function(
     check_table_names(layers, entry$layers)
     check_table_names(varm, entry$varm)
     directory <- level_directory(path, entry)
-    staged <- tempfile(tmpdir = path)
+    staged <- file.path(root, entry$directory)
     dir.create(staged)
-    on.exit(unlink(staged, recursive = TRUE))
     if (is.null(var)) {
         obs <- read_table(directory, entry$obs)
         var <- read_table(directory, entry$var)
@@ -70,8 +90,7 @@ append_parquet <- function(
     features <- axis_names(var, unlist(entry$var$key_columns))
     entry <- stage_tables(staged, entry, layers, varm, runs, features)
     manifest$levels[[level]] <- entry
-    publish_tables(path, directory, staged, manifest)
-    invisible(path)
+    manifest
 }
 
 level_directory <- function(path, entry) {
