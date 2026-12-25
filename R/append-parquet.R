@@ -74,7 +74,8 @@ stage_level <- function(path, root, manifest, level, addition) {
             }
             if (!level %in% vapply(ids, `[[`, "", 1L)) {
                 manifest$apb$hierarchy$identities <- c(
-                    ids, list(list(level, key))
+                    ids,
+                    list(list(level, key))
                 )
             }
         }
