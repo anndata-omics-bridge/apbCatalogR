@@ -100,3 +100,52 @@ test_that("failure on the second level leaves neither addition", {
         list.files(path, recursive = TRUE)
     )))
 })
+
+test_that("dropping one analysis retains shared axes and other results", {
+    path <- local_result()
+    ion <- read_parsed_levels(path)$levels[[1]]
+    x <- ion$X[, 1:2]
+    colnames(x) <- c("A", "B")
+    stats <- data.frame(p = c(0.1, 0.2), row.names = colnames(x))
+    add <- list(
+        var = data.frame(protein_assignment = colnames(x)),
+        layers = list(first = x, second = x + 1),
+        varm = list(hits = stats)
+    )
+    append_parquet(
+        path,
+        list(
+            protein = add,
+            peptidoform_ion = list(layers = list(norm = ion$X))
+        )
+    )
+    first <- list(
+        protein = list(layers = "first", varm = "hits"),
+        peptidoform_ion = list(layers = "norm")
+    )
+    remove_parquet_tables(path, first)
+    levels <- read_parsed_levels(path)$levels
+    expect_identical(levels$protein$X, x + 1)
+    expect_length(levels$protein$varm, 0L)
+    expect_identical(levels$peptidoform_ion$X, ion$X)
+    expect_null(levels$peptidoform_ion$layers$norm)
+    expect_error(remove_parquet_tables(path, first), "Unknown")
+    remove_parquet_tables(path, list(protein = list(layers = "second")))
+    expect_null(read_parsed_levels(path)$levels$protein)
+    append_parquet(path, list(protein = add))
+    expect_identical(read_parsed_levels(path)$levels$protein$X, x)
+})
+
+test_that("unlisted files prevent deleting an entire derived level", {
+    path <- local_result()
+    x <- read_parsed_levels(path)$levels[[1]]$X
+    var <- data.frame(protein_assignment = colnames(x))
+    add <- list(layers = list(fit = x), var = var)
+    append_parquet(path, list(protein = add))
+    note <- file.path(path, "levels", "protein", "other.txt")
+    writeLines("keep", note)
+    drop <- list(protein = list(layers = "fit"))
+    expect_error(remove_parquet_tables(path, drop), "other files")
+    expect_identical(readLines(note), "keep")
+    expect_identical(read_parsed_levels(path)$levels$protein$X, x)
+})
