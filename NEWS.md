@@ -1,5 +1,7 @@
 # apbCatalogR 0.99.6
 
+* Declare the identity of a new derived level in `append_parquet()` without replacing the original protein level.
+
 * Read Prozor group assignments and exclusion status through `fasta_inference_alpha`. Recognize the updated FragPipe 22–25 conversion rule.
 
 * `remove_parquet_tables()` removes selected analysis tables while keeping other measurements on a shared level.

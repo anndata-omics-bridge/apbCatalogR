@@ -14,6 +14,9 @@
 #'   * `var` is required only for a new level. Supply a data frame with
 #'     its unique feature key in the first column. Observations are copied
 #'     from the first level.
+#'   * `identity` optionally declares a new derived level in an existing
+#'     hierarchy. Supply the name of the first column of `var`. Existing
+#'     identities are preserved.
 #' @return The result path, invisibly.
 #' @export
 #' @examples
@@ -62,6 +65,18 @@ stage_level <- function(path, root, manifest, level, addition) {
     if (is.null(entry)) {
         if (!length(layers)) {
             stop("A new level needs a primary layer")
+        }
+        key <- addition[["identity"]]
+        ids <- manifest$apb$hierarchy$identities
+        if (!is.null(key) && length(ids)) {
+            if (!identical(key, names(var)[1L])) {
+                stop("Identity must name the first column of var")
+            }
+            if (!level %in% vapply(ids, `[[`, "", 1L)) {
+                manifest$apb$hierarchy$identities <- c(
+                    ids, list(list(level, key))
+                )
+            }
         }
         entry <- new_level(manifest, level, var, layers)
         manifest$level_order <- c(manifest$level_order, list(level))

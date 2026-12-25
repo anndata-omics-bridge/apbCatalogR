@@ -149,3 +149,25 @@ test_that("unlisted files prevent deleting an entire derived level", {
     expect_identical(readLines(note), "keep")
     expect_identical(read_parsed_levels(path)$levels$protein$X, x)
 })
+
+test_that("a derived identity extends the hierarchy without replacing vendor data", {
+    path <- local_result()
+    ion <- read_parsed_levels(path)$levels[[1L]]
+    x <- ion$X[, 1:2]
+    var <- data.frame(inferred_protein_assignment = c("P1", "P2"))
+    colnames(x) <- var[[1L]]
+    add <- list(layers = list(fit = x), var = var, identity = names(var))
+    hierarchy <- list(name = "lfq", identities = list(list("protein", "id")))
+    manifest <- parquet_manifest(path)
+    manifest$apb$hierarchy <- hierarchy
+    staged <- withr::local_tempdir()
+    updated <- stage_level(path, staged, manifest, "prozor_protein", add)
+    identities <- updated$apb$hierarchy$identities
+    expect_identical(identities[[1L]], hierarchy$identities[[1L]])
+    expect_identical(identities[[2L]], list("prozor_protein", names(var)))
+    add$identity <- "wrong"
+    expect_error(
+        stage_level(path, staged, manifest, "prozor_protein", add),
+        "first column"
+    )
+})

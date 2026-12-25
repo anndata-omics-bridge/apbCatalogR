@@ -20,6 +20,9 @@ names in order. Columns can hold numbers, text or logicals.
 \item \code{var} is required only for a new level. Supply a data frame with
 its unique feature key in the first column. Observations are copied
 from the first level.
+\item \code{identity} optionally declares a new derived level in an existing
+hierarchy. Supply the name of the first column of \code{var}. Existing
+identities are preserved.
 }}
 }
 \value{
