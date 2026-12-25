@@ -309,18 +309,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span></span>
 <span><span class="fu"><a href="https://anndata-omics-bridge.github.io/apbCatalogR/man/sets.html">sets</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>                    set prefix
-1       abundance_alpha      a
-2      confidence_alpha      c
-3           proteobench     pb
-4        alphapepttools    apt
-5             apb_alpha    apb
-6  obs_annotation_alpha  annot
-7  fasta_peptides_alpha   fpep
-8  fasta_proteins_alpha  fprot
-9  chromatography_alpha     rt
-10       identity_alpha     id
-11       evidence_alpha     ev
+<pre><code>                     set prefix
+1        abundance_alpha      a
+2       confidence_alpha      c
+3            proteobench     pb
+4         alphapepttools    apt
+5              apb_alpha    apb
+6   obs_annotation_alpha  annot
+7   fasta_peptides_alpha   fpep
+8   fasta_proteins_alpha  fprot
+9   chromatography_alpha     rt
+10        identity_alpha     id
+11        evidence_alpha     ev
+12 fasta_inference_alpha   finf
                                                                                                                                         purpose
 1                                    What each layer an APB2 rule marks abundance measures, and whether the software normalizes it across runs.
 2                        How likely each identification, or the signal quantified for it, is correct: PEP and q-values per run and per feature.
@@ -333,10 +334,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 9                                             Retention times, elution-peak bounds and peak widths, with the unit the software reports them in.
 10 Each feature's vendor sequence, modifications and charge, so an export or a comparison reads the vendor's value instead of parsing ProForma.
 11                                                                  How many peptides each protein group rests on, as the software counts them.
+12                                                                                    Read inferred groups independently of vendor assignments.
         used_by has_requirements entries
 1  apb-prot....             TRUE      45
 2  apb-aggr....             TRUE      27
-3  apb-prot....             TRUE      56
+3  apb-prot....             TRUE      57
 4  apb-expo....             TRUE     144
 5  apb-expo....             TRUE     179
 6  apb-expo....             TRUE       7
@@ -344,7 +346,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 8  apb-expo....             TRUE       8
 9  apb-expo....             TRUE      58
 10 apb-expo....             TRUE      64
-11 apb-expo....             TRUE       1</code></pre>
+11 apb-expo....             TRUE       1
+12   prolfquapb             TRUE      24</code></pre>
 </div>
 </div>
 
