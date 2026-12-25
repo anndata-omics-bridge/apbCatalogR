@@ -1,7 +1,7 @@
 {
   "bundle_format": 6,
-  "version": "0.1.10",
-  "apb_catalog_version": "0.1.10",
+  "version": "0.1.11",
+  "apb_catalog_version": "0.1.11",
   "apb2_version": "0.1.5",
   "sets": [
     "abundance_alpha",
@@ -14,7 +14,8 @@
     "fasta_proteins_alpha",
     "chromatography_alpha",
     "identity_alpha",
-    "evidence_alpha"
+    "evidence_alpha",
+    "fasta_inference_alpha"
   ],
   "files": [
     "cases/catalog.json",

@@ -82,3 +82,9 @@ identity_alpha,modifications,,"The feature's modifications as the vendor lists t
 identity_alpha,modification_sites,,"The positions of the listed modifications, as the vendor writes them.",
 identity_alpha,charge,MS:1000041,"The precursor's charge state, as the vendor reports it (PSI-MS MS:1000041, charge state).",
 evidence_alpha,peptide_count,,"The number of distinct peptide sequences the software assigns to the protein group across the experiment, shared ones included.",
+fasta_inference_alpha,inferred_protein_assignment,,Protein group identified by sorted winning FASTA IDs.,https://github.com/anndata-omics-bridge/apb-fasta/blob/main/docs/results.md#protein-inference
+fasta_inference_alpha,inferred_winning_proteins,,Proteins selected together for identical remaining peptide evidence.,https://github.com/anndata-omics-bridge/apb-fasta/blob/main/docs/results.md#protein-inference
+fasta_inference_alpha,inferred_subsumed_proteins,,Proteins whose remaining peptides the winners explain.,https://github.com/anndata-omics-bridge/apb-fasta/blob/main/docs/results.md#protein-inference
+fasta_inference_alpha,inferred_group_peptide_count,,Number of distinct peptide sequences assigned to the group.,https://github.com/anndata-omics-bridge/apb-fasta/blob/main/docs/results.md#protein-inference
+fasta_inference_alpha,inferred_group_protein_count,,Number of winning and subsumed proteins in the group.,https://github.com/anndata-omics-bridge/apb-fasta/blob/main/docs/results.md#protein-inference
+fasta_inference_alpha,inference_status,,Assignment status or reason the feature was excluded.,https://github.com/anndata-omics-bridge/apb-fasta/blob/main/docs/results.md#protein-inference

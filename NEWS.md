@@ -1,5 +1,7 @@
 # apbCatalogR 0.99.6
 
+* Read Prozor group assignments and exclusion status through `fasta_inference_alpha`. Recognize the updated FragPipe 22–25 conversion rule.
+
 * `remove_parquet_tables()` removes selected analysis tables while keeping other measurements on a shared level.
 
 * `append_parquet()` adds quantitative layers, feature tables and new levels to an APB Parquet result while preserving the existing tables. All additions across levels appear together.
